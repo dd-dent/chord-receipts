@@ -50,7 +50,7 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .sc{min-width:0}.sc svg{display:block}
-@media (max-width:620px){.sc{overflow-x:auto}.sc:not(.fit) svg{min-width:600px}.sc:not(.fit)::before{content:"wide chart: swipe it sideways \2192";display:block;position:sticky;left:0;width:max-content;margin-bottom:6px;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
+@media (max-width:620px){.sc{overflow-x:auto}.sc:not(.fit) svg{min-width:600px}#rd-svg text.ink{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}.sc:not(.fit)::before{content:"wide chart: swipe it sideways \2192";display:block;position:sticky;left:0;width:max-content;margin-bottom:6px;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
 .read{display:flex;flex-direction:column;gap:10px;max-width:60ch}
 .read li{margin:0 0 6px}
 .read ul{margin:0;padding-left:18px}
@@ -283,7 +283,7 @@ code{font:.84em var(--mono)}
   <div class="head"><span class="num">5</span><h2>Determined, but you can't just read it</h2></div>
   <div class="grid">
     <div class="fig">
-      <div class="sc"><svg id="rd-svg" viewBox="0 0 620 352" role="img" aria-label="Top-1 hit rate of eight ways of reading the fated bin off step 0"></svg></div>
+      <div class="sc fit"><svg id="rd-svg" viewBox="0 0 620 352" role="img" aria-label="Top-1 hit rate of eight ways of reading the fated bin off step 0"></svg></div>
       <div class="cap">How often a reading of step 0 names the fated bin as its top pick. Pooled over 6 runs, chance .037.</div>
       <div class="sc"><svg id="cl-svg" viewBox="0 0 620 250" role="img" aria-label="Share of units already on their fated bin against training step, in the crowd and trained alone"></svg></div>
       <div class="cap">Share of units whose a-column already leads with the fated bin. Alone = 128 one-unit nets, each with its own softmax.</div>
@@ -471,12 +471,14 @@ $("wh-dose").addEventListener("input",wh);wh();
     })})})();
 
 /* 5 readers + called */
-(()=>{const names={T:"phase-matched triple",ABC:"a × b × readout loudness",AB:"a × b loudness",GROW:"step-0 growth of own power",A:"a-column loudness",Gfull:"step-0 gradient, all pairs",C:"readout loudness",G:"step-0 gradient, train split"};
-  const rows=Object.entries(D.readers).sort((a,b)=>b[1]-a[1]),s=$("rd-svg");s.replaceChildren();const l=10,W=620,rh=40;
+const PHONE=matchMedia("(max-width:620px)");
+function readers(){const names={T:"phase-matched triple",ABC:"a × b × readout loudness",AB:"a × b loudness",GROW:"step-0 growth of own power",A:"a-column loudness",Gfull:"step-0 gradient, all pairs",C:"readout loudness",G:"step-0 gradient, train split"};
+  const rows=Object.entries(D.readers).sort((a,b)=>b[1]-a[1]),s=$("rd-svg");s.replaceChildren();const l=10,W=PHONE.matches?300:620,rh=40;s.setAttribute("viewBox",`0 0 ${W} 352`);
   rows.forEach(([k,v],i)=>{const y=18+i*rh,w=270*v/.3;s.append(el("text",{x:l,y:y-2,class:"ink"},names[k]));
     s.append(el("rect",{x:l,y:y+3,width:w,height:17,rx:4,fill:i===0?"var(--chord)":"var(--rival)",opacity:i===0?1:.6}));s.append(el("text",{x:l+w+7,y:y+16,class:"ink"},fmt(v)))});
-  const cx=l+270*.037/.3;s.append(el("line",{x1:cx,x2:cx,y1:8,y2:14+rows.length*rh,stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:cx+4,y:14+rows.length*rh+10},"chance"));
-  const c=$("cl-svg"),st=D.called.steps.map(v=>Math.max(v,50)),f=frame(c,{H:250,r:96,x:{d:[50,6400],log:true,ticks:[[50,"0"],[100,"100"],[400,"400"],[800,"800"],[1600,"1600"],[3200,"3200"],[6400,"6400"]]},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"already on the fated bin",xlab:"training step"});
+  const cx=l+270*.037/.3;s.append(el("line",{x1:cx,x2:cx,y1:8,y2:14+rows.length*rh,stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:cx+4,y:14+rows.length*rh+10},"chance"));if(PHONE.matches)s.append(...s.querySelectorAll("text.ink"))}
+readers();
+(()=>{const c=$("cl-svg"),st=D.called.steps.map(v=>Math.max(v,50)),f=frame(c,{H:250,r:96,x:{d:[50,6400],log:true,ticks:[[50,"0"],[100,"100"],[400,"400"],[800,"800"],[1600,"1600"],[3200,"3200"],[6400,"6400"]]},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"already on the fated bin",xlab:"training step"});
   [["crowd","var(--chord)","in the crowd"],["solo","var(--rival)","trained alone"]].forEach(([k,col,lab])=>{const pts=st.map((x,i)=>[x,D.called[k][i]]);c.append(el("path",{d:path(pts,f.sx,f.sy),fill:"none",stroke:col,"stroke-width":2.4}));
     pts.forEach(p=>c.append(el("circle",{cx:f.sx(p[0]),cy:f.sy(p[1]),r:4,fill:col,stroke:"var(--panel)","stroke-width":2})));c.append(el("text",{x:f.sx(6400)+9,y:f.sy(pts[pts.length-1][1])+4,class:"ink"},lab))})})();
 
@@ -488,7 +490,6 @@ function drawHeat(){const u=D.units[usel],cw=heat.width/F,ch=heat.height/27,bg=r
   for(let i=0;i<F;i++)for(let b=0;b<27;b++){const t=Math.min(1,u.share[i][b]/60);const c=mix(bg,hi,Math.pow(t,.6));hx.fillStyle=`rgb(${c})`;hx.fillRect(i*cw,(26-b)*ch,cw+1,ch+1)}
   hx.strokeStyle=css("--ink");hx.lineWidth=3;hx.strokeRect(k*cw+1.5,1.5,cw-3,heat.height-3);
   const fs=Math.round(11*heat.width/(heat.clientWidth||620));hx.fillStyle=css("--muted");hx.font=fs+"px sans-serif";hx.fillText("bin 29",8,fs+2);hx.fillText("bin 3",8,heat.height-10);hx.textAlign="right";hx.fillText("step "+D.frames[F-1].toLocaleString(),heat.width-8,heat.height-10);hx.textAlign="left"}
-const PHONE=matchMedia("(max-width:620px)");
 function spec(){const u=D.units[usel],k=+$("scrub").value,s=$("spec-svg"),sh=u.share[k],cs=u.cos[k],top=Math.max(40,...sh)/100;
   const nar=PHONE.matches,W=nar?320:620;s.setAttribute("viewBox",`0 0 ${W} 190`);
   const f=frame(s,{W,H:190,b:36,x:{d:[2,30],ticks:(nar?[3,10,20,29]:[3,5,10,15,20,25,29]).map(v=>[v,String(v)])},y:{d:[0,top],ticks:[0,top/2,top]},ylab:"share of power",xlab:"frequency bin"});
@@ -506,7 +507,7 @@ unit();
 function agg(){const s=$("ag-svg"),A=D.agg,xs=A.steps.map(v=>Math.max(v,20)),W=PHONE.matches?320:440;s.setAttribute("viewBox",`0 0 ${W} 230`);const f=frame(s,{W,H:230,t:26,x:{d:[20,30000],log:true,ticks:[[20,"0"],[100,"100"],[1000,"1k"],[10000,"10k"]]},y:{d:[0,1],ticks:[0,.5,1]},xlab:"training step"});
   [["cf","var(--chord)",""],["co","var(--chord)","5 4"],["sh","var(--rival)",""],["rv","var(--rival)","5 4"]].forEach(([k,c,dash])=>s.append(el("path",{d:path(xs.map((x,i)=>[x,Math.max(0,A[k][i])]),f.sx,f.sy),fill:"none",stroke:c,"stroke-width":2.2,"stroke-dasharray":dash})));
   [[400,"phase"],[1000,"pick"],[5500,"grow"]].forEach(([x,t])=>{s.append(el("line",{x1:f.sx(x),x2:f.sx(x),y1:f.t,y2:f.sy(0),stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:f.sx(x),y:f.t-7,"text-anchor":"middle"},t))})}
-agg();PHONE.addEventListener("change",()=>{spec();agg()});
+agg();PHONE.addEventListener("change",()=>{spec();agg();readers()});
 
 /* 8 wide */
 (()=>{const W=D.wide,ms=[["O","new batch order"],["S","new split"],["R","new readout"],["E","new embedding"],["wM","forged chord"],["wX","forged, opposed"],["Zab","erased"],["Zun","untouched"]];
