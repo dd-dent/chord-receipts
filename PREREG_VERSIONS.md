@@ -86,4 +86,4 @@ The redactions above cover the notebooks. The page itself quotes one line of the
 
 ## What this table cannot prove
 
-This folder carries no git history. The commit hashes above can be checked only against the lab's repository, which is not public at the time of writing.
+This repository's git history starts at publication; it does not contain the lab's earlier commits. The commit hashes above can be checked only against the lab's repository, which is not public at the time of writing.

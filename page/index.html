@@ -49,7 +49,7 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .num{font:500 .82rem var(--mono);color:var(--chord);border:1px solid var(--chord);border-radius:6px;padding:1px 7px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:620px){.fig{overflow-x:auto}.fig svg{min-width:600px}.fig:has(svg)::before{content:"wide chart: swipe it sideways \2192";position:sticky;left:0;align-self:flex-start;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
+@media (max-width:620px){.fig{overflow-x:auto}.fig svg{min-width:600px}.fig.narrow svg{min-width:440px}.fig:has(svg)::before{content:"wide chart: swipe it sideways \2192";position:sticky;left:0;align-self:flex-start;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
 .read{display:flex;flex-direction:column;gap:10px;max-width:60ch}
 .read li{margin:0 0 6px}
 .read ul{margin:0;padding-left:18px}
@@ -158,10 +158,10 @@ code{font:.84em var(--mono)}
   <table class="t">
     <thead><tr><th>Paper</th><th>Their net</th><th>What it establishes, and where it sits next to ours</th></tr></thead>
     <tbody>
-      <tr><td>Nanda et al. (2023)</td><td>A one-layer transformer, reverse-engineered.</td><td>Inputs land on circles at a few key frequencies, and most of its MLP neurons are well described by one of them.</td></tr>
-      <tr><td>Zhong et al. (2023)</td><td>"Model A", a transformer with attention held constant, which, with skip connections removed, reduces to a ReLU net on the sum of two embeddings.</td><td>They work at our modulus, 59. Such nets often run not the textbook "Clock" but another algorithm, "Pizza", and small changes tip a net from one to the other. A close relative of our net, not the same one: theirs shares a single embedding table between the two numbers, and ours keeps a separate table for each.</td></tr>
-      <tr><td>Gromov (2023)</td><td>A two-layer net under squared loss.</td><td>It groks, with the Fourier weights written out by hand, most cleanly for a quadratic activation.</td></tr>
-      <tr><td>Morwani et al. (2023)</td><td>Sufficiently wide quadratic nets at the maximum L<sub>2,3</sub>-margin solution on the full input grid (prime p &gt; 2, width at least 4(p &minus; 1)).</td><td>They prove one frequency per neuron, with every nonzero frequency in use: the cleanest earlier statement of "one frequency per unit", in a regime that is not ours.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2301.05217">Nanda et al. (2023)</a></td><td>A one-layer transformer, reverse-engineered.</td><td>Inputs land on circles at a few key frequencies, and most of its MLP neurons are well described by one of them.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2306.17844">Zhong et al. (2023)</a></td><td>"Model A", a transformer with attention held constant, which, with skip connections removed, reduces to a ReLU net on the sum of two embeddings.</td><td>They work at our modulus, 59. Such nets often run not the textbook "Clock" but another algorithm, "Pizza", and small changes tip a net from one to the other. A close relative of our net, not the same one: theirs shares a single embedding table between the two numbers, and ours keeps a separate table for each.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2301.02679">Gromov (2023)</a></td><td>A two-layer net under squared loss.</td><td>It groks, with the Fourier weights written out by hand, most cleanly for a quadratic activation.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2311.07568">Morwani et al. (2023)</a></td><td>Sufficiently wide quadratic nets at the maximum L<sub>2,3</sub>-margin solution on the full input grid (prime p &gt; 2, width at least 4(p &minus; 1)).</td><td>They prove one frequency per neuron, with every nonzero frequency in use: the cleanest earlier statement of "one frequency per unit", in a regime that is not ours.</td></tr>
       <tr><td>He, Wang, Chen<br>and Yang (2026)</td><td>See "Theirs" below.</td><td><a href="https://arxiv.org/abs/2602.16849">"On the Mechanism and Dynamics of Modular Addition: Fourier Features, Lottery Ticket, and Grokking"</a> (arXiv 2602.16849, February 2026). The lottery ticket inside each unit.</td></tr>
     </tbody>
   </table>
@@ -314,7 +314,7 @@ code{font:.84em var(--mono)}
         <li><b>Pick a leader, ~800 to 1,200.</b> Columns and readout settle together. A unit drops 1 or 2 candidates at the median, depending on the run (2 when pooled), and drops them on phase.</li>
         <li><b>Grow, then lock.</b> Half the power by ~5 to 6k, and it passes as a clean half-clock at 8 to 10k.</li>
       </ul>
-      <svg id="ag-svg" viewBox="0 0 440 230" role="img" aria-label="Average chord phase match and power share over training"></svg>
+      <div class="fig narrow"><svg id="ag-svg" viewBox="0 0 440 230" role="img" aria-label="Average chord phase match and power share over training"></svg></div>
       <div class="cap">Six runs, ~100 units each. Solid: fated bin. Dashed: rivals. Amber is phase match, blue is power share.</div>
       <p class="sub">When a unit's search ends predicts when it locks (rank correlation .51 to .67 across six runs).</p>
     </div>
@@ -379,7 +379,7 @@ code{font:.84em var(--mono)}
 
 <footer>
   <div><b>Bounds.</b> Stops 1 to 7 are one task (addition mod 59), one width (128 units), 2 to 6 runs per number. Stop 8 repeats stops 1 to 4 at 256 units and on plain addition, 2 or 3 seeds each; stops 5 to 7 were not repeated. One optimiser setting and 30,000 steps throughout. Stop 0 is three seeds per task. "Fated" means locked at 30k, about 80% of active units. The chord framing and the two "our reading" lines are interpretation; the numbers under them were bets unless tagged post hoc. Events in stop 6 are read on a coarse early grid, so "by 400" is one grid cell wide.</div>
-  <div><b>Receipts.</b> Numbers in the prose that no chart draws are listed with their source files under <code>receipts</code> in this page's <code>data.json</code>. Preregistrations, code and results are in a public repository beside this page: <a href="https://github.com/dd-dent/chord-receipts">github.com/dd-dent/chord-receipts</a>. It lists the order of the commits but carries no git history of its own, so "written before the run" still rests on our word. All of it, both halves, ran on four cloud CPU cores for about six core-hours, one of them wasted on a misconfigured launch: some 85 kJ by our estimate at 4 W a core, which is one mug of tea brought to the boil.</div>
+  <div><b>Receipts.</b> Numbers in the prose that no chart draws are listed with their source files under <code>receipts</code> in this page's <code>data.json</code>. Preregistrations, code and results are in a public repository beside this page: <a href="https://github.com/dd-dent/chord-receipts">github.com/dd-dent/chord-receipts</a>. It lists the order of the commits, but its own git history only starts at publication, so it cannot show when anything was written: "written before the run" still rests on our word. All of it, both halves, ran on four cloud CPU cores for about six core-hours, one of them wasted on a misconfigured launch: some 85 kJ by our estimate at 4 W a core, which is one mug of tea brought to the boil.</div>
   <div class="mono">Authors: Ambi; Claude (Anthropic) instances. Words, figures and data: CC BY 4.0. Code: MIT.</div>
 </footer>
 </main>
