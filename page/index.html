@@ -49,7 +49,8 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 .num{font:500 .82rem var(--mono);color:var(--chord);border:1px solid var(--chord);border-radius:6px;padding:1px 7px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:620px){.fig{overflow-x:auto}.fig svg{min-width:600px}.fig.narrow svg{min-width:440px}.fig:has(svg)::before{content:"wide chart: swipe it sideways \2192";position:sticky;left:0;align-self:flex-start;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
+.sc{min-width:0}.sc svg{display:block}
+@media (max-width:620px){.sc{overflow-x:auto}.sc:not(.fit) svg{min-width:600px}.sc:not(.fit)::before{content:"wide chart: swipe it sideways \2192";display:block;position:sticky;left:0;width:max-content;margin-bottom:6px;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
 .read{display:flex;flex-direction:column;gap:10px;max-width:60ch}
 .read li{margin:0 0 6px}
 .read ul{margin:0;padding-left:18px}
@@ -135,7 +136,7 @@ code{font:.84em var(--mono)}
   <div class="grid">
     <div class="fig">
       <div class="ctl" id="born-ctl" role="group" aria-label="Which runs to show"></div>
-      <svg id="born-svg" viewBox="0 0 620 300" role="img" aria-label="Number of locked units against training step for six runs, rising steeply to about 20,000 steps and still creeping up at 80,000"></svg>
+      <div class="sc"><svg id="born-svg" viewBox="0 0 620 300" role="img" aria-label="Number of locked units against training step for six runs, rising steeply to about 20,000 steps and still creeping up at 80,000"></svg></div>
       <div class="legend"><span><i style="background:var(--chord)"></i>addition mod 59</span><span><i style="background:var(--rival)"></i>plain addition</span><span>dashed: held-out accuracy first reaches 50%</span></div>
       <div class="cap">Units that pass as a clean single-frequency wave, out of 128, by training step. Three seeds per task, 80,000 steps.</div>
       <div class="cards">
@@ -216,7 +217,7 @@ code{font:.84em var(--mono)}
   <div class="grid">
     <div class="fig">
       <div class="ctl" id="dice-ctl" role="group" aria-label="Which die to re-roll"></div>
-      <svg id="dice-svg" viewBox="0 0 620 300" role="img" aria-label="Share of units keeping their frequency after each die is re-rolled"></svg>
+      <div class="sc"><svg id="dice-svg" viewBox="0 0 620 300" role="img" aria-label="Share of units keeping their frequency after each die is re-rolled"></svg></div>
       <div class="cap">Bars are means; dots are single runs (3 seeds, 2 re-rolls each). Dotted line: chance, .037. Two re-rolls per seed, except the fifth bar, one per seed.</div>
     </div>
     <div class="read">
@@ -233,9 +234,9 @@ code{font:.84em var(--mono)}
   <div class="grid">
     <div class="fig">
       <div class="ctl"><label for="dial-in">Readout phase offset</label><input id="dial-in" type="range" min="0" max="7" step="1" value="0"><span class="mono" id="dial-deg">0°</span></div>
-      <svg id="dial-svg" viewBox="0 0 620 260" role="img" aria-label="Capture against readout phase offset, two seeds with cosine fits"></svg>
+      <div class="sc"><svg id="dial-svg" viewBox="0 0 620 260" role="img" aria-label="Capture against readout phase offset, two seeds with cosine fits"></svg></div>
       <div class="legend"><span><i style="background:var(--chord)"></i>seed 3</span><span><i style="background:var(--rival)"></i>seed 4</span><span>curves: cosine fits</span></div>
-      <svg id="wave-svg" viewBox="0 0 620 90" role="img" aria-label="Illustration of the readout wave against the wave made by the a and b columns"></svg>
+      <div class="sc fit"><svg id="wave-svg" viewBox="0 0 620 90" role="img" aria-label="Illustration of the readout wave against the wave made by the a and b columns"></svg></div>
       <div class="cap">Top: measured. A sinusoid at a random bin is added to 64 units' init at twice a bin's natural loudness; the dial turns only the readout's phase. A unit is captured if it ends on the whispered bin. Bottom: illustration, the wave the two columns make together (amber) and the readout row (blue). At 0° they coincide.</div>
     </div>
     <div class="read">
@@ -252,7 +253,7 @@ code{font:.84em var(--mono)}
     <div class="fig">
       <div class="ctl" id="wh-ctl" role="group" aria-label="Which weights get the whisper"></div>
       <div class="ctl"><label for="wh-dose">Loudness</label><input id="wh-dose" type="range" min="0" max="3" step="1" value="2"><span class="mono" id="wh-x">2x</span></div>
-      <svg id="wh-svg" viewBox="0 0 620 300" role="img" aria-label="Units captured by the whispered bin against whisper loudness, four arms"></svg>
+      <div class="sc"><svg id="wh-svg" viewBox="0 0 620 300" role="img" aria-label="Units captured by the whispered bin against whisper loudness, four arms"></svg></div>
       <div class="cap">Loudness is in units of the rms amplitude one bin already has in the white init. Mean of seeds 3 and 4.</div>
     </div>
     <div class="read">
@@ -267,7 +268,7 @@ code{font:.84em var(--mono)}
   <div class="head"><span class="num">4</span><h2>Erase the call</h2></div>
   <div class="grid">
     <div class="fig">
-      <svg id="er-svg" viewBox="0 0 620 220" role="img" aria-label="Retention of ablated units against untouched units, three seeds"></svg>
+      <div class="sc"><svg id="er-svg" viewBox="0 0 620 220" role="img" aria-label="Retention of ablated units against untouched units, three seeds"></svg></div>
       <div class="legend"><span><i style="background:var(--chord)"></i>fated bin erased</span><span><i style="background:var(--rival)"></i>their untouched neighbours</span><span><i style="background:var(--teal)"></i>another bin erased (separate run)</span><span><i style="background:var(--rival);opacity:.5"></i>untouched neighbours in that run</span></div>
       <div class="cap">For half the units, the fated bin is projected out of a-column, b-column and readout row at step 0. Control, in a separate run: the same units lose a random other bin instead. Each erased bar stands beside the untouched units of its own run; the two runs are not paired. Three seeds.</div>
     </div>
@@ -282,9 +283,9 @@ code{font:.84em var(--mono)}
   <div class="head"><span class="num">5</span><h2>Determined, but you can't just read it</h2></div>
   <div class="grid">
     <div class="fig">
-      <svg id="rd-svg" viewBox="0 0 620 352" role="img" aria-label="Top-1 hit rate of eight ways of reading the fated bin off step 0"></svg>
+      <div class="sc"><svg id="rd-svg" viewBox="0 0 620 352" role="img" aria-label="Top-1 hit rate of eight ways of reading the fated bin off step 0"></svg></div>
       <div class="cap">How often a reading of step 0 names the fated bin as its top pick. Pooled over 6 runs, chance .037.</div>
-      <svg id="cl-svg" viewBox="0 0 620 250" role="img" aria-label="Share of units already on their fated bin against training step, in the crowd and trained alone"></svg>
+      <div class="sc"><svg id="cl-svg" viewBox="0 0 620 250" role="img" aria-label="Share of units already on their fated bin against training step, in the crowd and trained alone"></svg></div>
       <div class="cap">Share of units whose a-column already leads with the fated bin. Alone = 128 one-unit nets, each with its own softmax.</div>
     </div>
     <div class="read">
@@ -302,7 +303,7 @@ code{font:.84em var(--mono)}
       <div class="ctl" id="un-ctl" role="group" aria-label="Which unit to watch"></div>
       <canvas id="heat" width="1240" height="420" aria-label="Share of the unit's a-column power in each frequency bin over training"></canvas>
       <div class="ctl"><button id="play" type="button">Play</button><input id="scrub" type="range" min="0" max="65" step="1" value="12" aria-label="Training step"><span class="mono" id="stepv">step 0</span></div>
-      <svg id="spec-svg" viewBox="0 0 620 190" role="img" aria-label="The unit's spectrum at the chosen step, bars coloured by chord phase"></svg>
+      <div class="sc fit"><svg id="spec-svg" viewBox="0 0 620 190" role="img" aria-label="The unit's spectrum at the chosen step, bars coloured by chord phase"></svg></div>
       <div class="legend"><span><i style="background:var(--chord)"></i>chord in phase (cos ≥ .5)</span><span><i style="background:var(--rival)"></i>out of phase</span><span>outlined bar = the bin it ends on</span></div>
       <div class="stages" id="stages"></div>
       <div class="cap">Heatmap: rows are bins 3 to 29, columns are training steps, brightness is the share of the unit's power in that bin. Each button names how many early leaders that unit dropped and the bin it ended on.</div>
@@ -314,7 +315,7 @@ code{font:.84em var(--mono)}
         <li><b>Pick a leader, ~800 to 1,200.</b> Columns and readout settle together. A unit drops 1 or 2 candidates at the median, depending on the run (2 when pooled), and drops them on phase.</li>
         <li><b>Grow, then lock.</b> Half the power by ~5 to 6k, and it passes as a clean half-clock at 8 to 10k.</li>
       </ul>
-      <div class="fig narrow"><svg id="ag-svg" viewBox="0 0 440 230" role="img" aria-label="Average chord phase match and power share over training"></svg></div>
+      <div class="sc fit"><svg id="ag-svg" viewBox="0 0 440 230" role="img" aria-label="Average chord phase match and power share over training"></svg></div>
       <div class="cap">Six runs, ~100 units each. Solid: fated bin. Dashed: rivals. Amber is phase match, blue is power share.</div>
       <p class="sub">When a unit's search ends predicts when it locks (rank correlation .51 to .67 across six runs).</p>
     </div>
@@ -325,7 +326,7 @@ code{font:.84em var(--mono)}
   <div class="head"><span class="num">7</span><h2>Rounding-sized noise</h2></div>
   <div class="grid">
     <div class="fig">
-      <svg id="nz-svg" viewBox="0 0 620 270" role="img" aria-label="Share of units keeping their frequency against white init noise size"></svg>
+      <div class="sc"><svg id="nz-svg" viewBox="0 0 620 270" role="img" aria-label="Share of units keeping their frequency against white init noise size"></svg></div>
       <div class="cap">White noise added to every init weight, as a fraction of init sd; batch order held. Dots are seeds 3, 4, 5.</div>
     </div>
     <div class="read">
@@ -339,7 +340,7 @@ code{font:.84em var(--mono)}
   <div class="head"><span class="num">8</span><h2>Does it travel?</h2></div>
   <div class="grid">
     <div class="fig">
-      <svg id="wd-svg" viewBox="0 0 620 330" role="img" aria-label="Eight measurements repeated in four nets: the original, a 256-unit net, a plain-addition net and a 64-unit net that failed to train"></svg>
+      <div class="sc"><svg id="wd-svg" viewBox="0 0 620 330" role="img" aria-label="Eight measurements repeated in four nets: the original, a 256-unit net, a plain-addition net and a 64-unit net that failed to train"></svg></div>
       <div class="legend"><span><i style="background:var(--chord)"></i>mod 59, 128 units (stops 1 to 4)</span><span><i style="background:var(--rival)"></i>mod 59, 256 units</span><span><i style="background:var(--teal)"></i>plain addition, 128 units</span><span><i style="background:none;border:1.5px solid var(--muted)"></i>mod 59, 64 units: did not learn the task, shown but not scored</span></div>
       <div class="cap">Marks are means; small dots are seeds (two or three per net). Dotted line: chance, .037. 126 more trainings, rules and bets written first.</div>
     </div>
@@ -368,7 +369,7 @@ code{font:.84em var(--mono)}
 <section id="bets">
   <div class="head"><span class="num">10</span><h2>The bets</h2><span class="mono" id="bet-sum"></span></div>
   <div class="fig">
-    <svg id="bet-svg" viewBox="0 0 620 560" role="img" aria-label="Every bet as a chip: rows are the legs of the work in the order we did them, position is the probability we gave beforehand, filled green is won and hollow red is lost"></svg>
+    <div class="sc"><svg id="bet-svg" viewBox="0 0 620 560" role="img" aria-label="Every bet as a chip: rows are the legs of the work in the order we did them, position is the probability we gave beforehand, filled green is won and hollow red is lost"></svg></div>
     <div class="legend"><span><i style="background:var(--good);border-radius:50%"></i>won</span><span><i style="background:none;border:2px solid var(--bad);border-radius:50%"></i>lost</span><span>left to right: the odds we gave beforehand</span><span>top to bottom: the order we worked</span></div>
     <div class="betsay" id="bet-say" aria-live="polite">Point at a chip, or tab to it, to read the bet.</div>
   </div>
@@ -487,9 +488,11 @@ function drawHeat(){const u=D.units[usel],cw=heat.width/F,ch=heat.height/27,bg=r
   for(let i=0;i<F;i++)for(let b=0;b<27;b++){const t=Math.min(1,u.share[i][b]/60);const c=mix(bg,hi,Math.pow(t,.6));hx.fillStyle=`rgb(${c})`;hx.fillRect(i*cw,(26-b)*ch,cw+1,ch+1)}
   hx.strokeStyle=css("--ink");hx.lineWidth=3;hx.strokeRect(k*cw+1.5,1.5,cw-3,heat.height-3);
   const fs=Math.round(11*heat.width/(heat.clientWidth||620));hx.fillStyle=css("--muted");hx.font=fs+"px sans-serif";hx.fillText("bin 29",8,fs+2);hx.fillText("bin 3",8,heat.height-10);hx.textAlign="right";hx.fillText("step "+D.frames[F-1].toLocaleString(),heat.width-8,heat.height-10);hx.textAlign="left"}
+const PHONE=matchMedia("(max-width:620px)");
 function spec(){const u=D.units[usel],k=+$("scrub").value,s=$("spec-svg"),sh=u.share[k],cs=u.cos[k],top=Math.max(40,...sh)/100;
-  const f=frame(s,{H:190,b:36,x:{d:[2,30],ticks:[3,5,10,15,20,25,29].map(v=>[v,String(v)])},y:{d:[0,top],ticks:[0,top/2,top]},ylab:"share of power",xlab:"frequency bin"});
-  sh.forEach((v,b)=>{const bin=b+3,on=bin===u.fated;s.append(el("rect",{x:f.sx(bin)-8,y:f.sy(v/100),width:16,height:Math.max(1,f.sy(0)-f.sy(v/100)),rx:3,fill:cs[b]>=50?"var(--chord)":"var(--rival)",opacity:cs[b]>=50?1:.55,stroke:on?"var(--ink)":"none","stroke-width":2}))});
+  const nar=PHONE.matches,W=nar?320:620;s.setAttribute("viewBox",`0 0 ${W} 190`);
+  const f=frame(s,{W,H:190,b:36,x:{d:[2,30],ticks:(nar?[3,10,20,29]:[3,5,10,15,20,25,29]).map(v=>[v,String(v)])},y:{d:[0,top],ticks:[0,top/2,top]},ylab:"share of power",xlab:"frequency bin"});
+  sh.forEach((v,b)=>{const bin=b+3,on=bin===u.fated;s.append(el("rect",{x:f.sx(bin)-(nar?4:8),y:f.sy(v/100),width:nar?8:16,height:Math.max(1,f.sy(0)-f.sy(v/100)),rx:3,fill:cs[b]>=50?"var(--chord)":"var(--rival)",opacity:cs[b]>=50?1:.55,stroke:on?"var(--ink)":"none","stroke-width":2}))});
   const step=D.frames[k];$("stepv").textContent="step "+step.toLocaleString();
   const lead=sh.indexOf(Math.max(...sh))+3,fc=cs[u.fated-3],fs=sh[u.fated-3];
   const st=[["phase turning",fc<90],["phase locked",fc>=90],["leader: bin "+lead,true],["fated bin leads",lead===u.fated],["half the power",fs>=50],["locked",step>=u.birth]];
@@ -500,9 +503,10 @@ $("scrub").max=F-1;$("scrub").addEventListener("input",()=>{drawHeat();spec()});
 $("play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";return}
   $("play").textContent="Pause";if(+$("scrub").value>=F-1)$("scrub").value=0;timer=setInterval(()=>{const v=+$("scrub").value+1;if(v>=F){clearInterval(timer);timer=null;$("play").textContent="Play";return}$("scrub").value=v;drawHeat();spec()},140)});
 unit();
-(()=>{const s=$("ag-svg"),A=D.agg,xs=A.steps.map(v=>Math.max(v,20)),f=frame(s,{W:440,H:230,t:26,x:{d:[20,30000],log:true,ticks:[[20,"0"],[100,"100"],[1000,"1k"],[10000,"10k"]]},y:{d:[0,1],ticks:[0,.5,1]},xlab:"training step"});
+function agg(){const s=$("ag-svg"),A=D.agg,xs=A.steps.map(v=>Math.max(v,20)),W=PHONE.matches?320:440;s.setAttribute("viewBox",`0 0 ${W} 230`);const f=frame(s,{W,H:230,t:26,x:{d:[20,30000],log:true,ticks:[[20,"0"],[100,"100"],[1000,"1k"],[10000,"10k"]]},y:{d:[0,1],ticks:[0,.5,1]},xlab:"training step"});
   [["cf","var(--chord)",""],["co","var(--chord)","5 4"],["sh","var(--rival)",""],["rv","var(--rival)","5 4"]].forEach(([k,c,dash])=>s.append(el("path",{d:path(xs.map((x,i)=>[x,Math.max(0,A[k][i])]),f.sx,f.sy),fill:"none",stroke:c,"stroke-width":2.2,"stroke-dasharray":dash})));
-  [[400,"phase"],[1000,"pick"],[5500,"grow"]].forEach(([x,t])=>{s.append(el("line",{x1:f.sx(x),x2:f.sx(x),y1:f.t,y2:f.sy(0),stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:f.sx(x),y:f.t-7,"text-anchor":"middle"},t))})})();
+  [[400,"phase"],[1000,"pick"],[5500,"grow"]].forEach(([x,t])=>{s.append(el("line",{x1:f.sx(x),x2:f.sx(x),y1:f.t,y2:f.sy(0),stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:f.sx(x),y:f.t-7,"text-anchor":"middle"},t))})}
+agg();PHONE.addEventListener("change",()=>{spec();agg()});
 
 /* 8 wide */
 (()=>{const W=D.wide,ms=[["O","new batch order"],["S","new split"],["R","new readout"],["E","new embedding"],["wM","forged chord"],["wX","forged, opposed"],["Zab","erased"],["Zun","untouched"]];
