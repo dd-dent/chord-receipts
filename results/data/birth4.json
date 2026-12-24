@@ -1,0 +1,349 @@
+{
+ "M3": {
+  "kind": "mod",
+  "n_born": 113,
+  "spearman_birth_bin": 0.14694923148579417,
+  "band_median_birth": {
+   "low": 9200,
+   "mid": 8600,
+   "high": 10000
+  },
+  "band_n": {
+   "low": 33,
+   "mid": 45,
+   "high": 35
+  },
+  "band_order": [
+   "mid",
+   "low",
+   "high"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.45721925133689845,
+   "mid": 0.5171277997364953,
+   "high": 0.24145658263305322
+  },
+  "top5_bins": [
+   11,
+   5,
+   25,
+   12,
+   18
+  ],
+  "ladder_score": 2,
+  "ladder_p": 0.9402,
+  "ladder_null_mean": 2.1592,
+  "ladder_pairs": [
+   [
+    5,
+    10,
+    false
+   ],
+   [
+    17,
+    25,
+    true
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "11": 10300.0,
+   "5": 9800.0,
+   "25": 8000.0,
+   "12": 18300.0,
+   "18": 5400.0,
+   "10": 5800.0,
+   "7": 10800.0,
+   "17": 5800.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "M4": {
+  "kind": "mod",
+  "n_born": 114,
+  "spearman_birth_bin": -0.062036005751199864,
+  "band_median_birth": {
+   "low": 10200,
+   "mid": 8800,
+   "high": 9200
+  },
+  "band_n": {
+   "low": 31,
+   "mid": 38,
+   "high": 45
+  },
+  "band_order": [
+   "mid",
+   "high",
+   "low"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.3189516129032258,
+   "mid": 0.44107670423459894,
+   "high": 0.36772068511198946
+  },
+  "top5_bins": [
+   22,
+   8,
+   23,
+   26,
+   5
+  ],
+  "ladder_score": 2,
+  "ladder_p": 0.9388,
+  "ladder_null_mean": 2.1638,
+  "ladder_pairs": [
+   [
+    22,
+    15,
+    true
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "22": 7600.0,
+   "8": 9700.0,
+   "23": 5900.0,
+   "26": 11400.0,
+   "5": 23000.0,
+   "15": 12000.0,
+   "12": 15000.0,
+   "14": 8000.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "M5": {
+  "kind": "mod",
+  "n_born": 109,
+  "spearman_birth_bin": -0.08695208970438328,
+  "band_median_birth": {
+   "low": 10800,
+   "mid": 7500,
+   "high": 7600
+  },
+  "band_n": {
+   "low": 29,
+   "mid": 46,
+   "high": 34
+  },
+  "band_order": [
+   "mid",
+   "high",
+   "low"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.5817733990147781,
+   "mid": 0.2687018193031144,
+   "high": 0.3515660809778457
+  },
+  "top5_bins": [
+   17,
+   16,
+   4,
+   10,
+   8
+  ],
+  "ladder_score": 3,
+  "ladder_p": 0.2134,
+  "ladder_null_mean": 2.1534,
+  "ladder_pairs": [
+   [
+    4,
+    8,
+    false
+   ],
+   [
+    8,
+    16,
+    false
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "17": 12400.0,
+   "16": 4100.0,
+   "4": 15300.0,
+   "10": 6400.0,
+   "8": 10000.0,
+   "12": 12400.0,
+   "22": 11200.0,
+   "23": 4600.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "A1": {
+  "kind": "add",
+  "n_born": 100,
+  "spearman_birth_bin": -0.19918391839183916,
+  "band_median_birth": {
+   "low": 11400,
+   "mid": 15000,
+   "high": 7800
+  },
+  "band_n": {
+   "low": 29,
+   "mid": 35,
+   "high": 36
+  },
+  "band_order": [
+   "high",
+   "low",
+   "mid"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.3098522167487684,
+   "mid": 0.3344537815126051,
+   "high": 0.418018018018018
+  },
+  "top5_bins": [
+   18,
+   4,
+   10,
+   21,
+   24
+  ],
+  "ladder_score": 1,
+  "ladder_p": 1.0,
+  "ladder_null_mean": 1.5818,
+  "ladder_pairs": [
+   [
+    12,
+    24,
+    false
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "18": 9700.0,
+   "4": 7400.0,
+   "10": 20800.0,
+   "21": 11800.0,
+   "24": 18000.0,
+   "22": 7600.0,
+   "15": 14500.0,
+   "12": 50400.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "A2": {
+  "kind": "add",
+  "n_born": 100,
+  "spearman_birth_bin": 0.06762676267626762,
+  "band_median_birth": {
+   "low": 7200,
+   "mid": 10200,
+   "high": 7000
+  },
+  "band_n": {
+   "low": 29,
+   "mid": 36,
+   "high": 35
+  },
+  "band_order": [
+   "high",
+   "low",
+   "mid"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.22413793103448273,
+   "mid": 0.4942084942084942,
+   "high": 0.5190476190476191
+  },
+  "top5_bins": [
+   20,
+   4,
+   29,
+   15,
+   6
+  ],
+  "ladder_score": 1,
+  "ladder_p": 1.0,
+  "ladder_null_mean": 1.5972,
+  "ladder_pairs": [
+   [
+    4,
+    8,
+    false
+   ],
+   [
+    8,
+    16,
+    true
+   ],
+   [
+    3,
+    6,
+    false
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "20": 6500.0,
+   "4": 8600.0,
+   "29": 2500.0,
+   "15": 7400.0,
+   "6": 6000.0,
+   "8": 8400.0,
+   "16": 19500.0,
+   "3": 7800.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "A3": {
+  "kind": "add",
+  "n_born": 99,
+  "spearman_birth_bin": -0.07217068645640073,
+  "band_median_birth": {
+   "low": 7200,
+   "mid": 10200,
+   "high": 6000
+  },
+  "band_n": {
+   "low": 29,
+   "mid": 36,
+   "high": 34
+  },
+  "band_order": [
+   "high",
+   "low",
+   "mid"
+  ],
+  "spearman_align_by_band": {
+   "low": 0.3497536945812807,
+   "mid": 0.004118404118404119,
+   "high": 0.28617265087853316
+  },
+  "top5_bins": [
+   4,
+   15,
+   20,
+   8,
+   11
+  ],
+  "ladder_score": 2,
+  "ladder_p": 0.5376,
+  "ladder_null_mean": 1.5948,
+  "ladder_pairs": [
+   [
+    4,
+    8,
+    false
+   ]
+  ],
+  "bin_median_birth_top8": {
+   "4": 6200.0,
+   "15": 10400.0,
+   "20": 8100.0,
+   "8": 5900.0,
+   "11": 9400.0,
+   "26": 5200.0,
+   "29": 6000.0,
+   "6": 6600.0
+  },
+  "trace_bins_per_band_first_cross": {}
+ },
+ "pooled_align_by_band": {
+  "low": 0.3413706184347253,
+  "mid": 0.39772854880013875,
+  "high": 0.33967004467192985
+ },
+ "pairs_base_first": [
+  3,
+  10
+ ]
+}

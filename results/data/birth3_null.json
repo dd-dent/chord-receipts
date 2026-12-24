@@ -1,0 +1,62 @@
+{
+ "M3": {
+  "spearman_real": 0.43893472619602114,
+  "null_mean": -0.012261003726129484,
+  "null_sd": 0.08864415069548141,
+  "null_max": 0.29295029609421785,
+  "align_real": 0.0673246819020444,
+  "align_null_mean": 0.03453298766929568,
+  "spearman_align_vs_imp": 0.03194656996473485,
+  "spearman_birth_negimp": 0.017682480537627256
+ },
+ "M4": {
+  "spearman_real": 0.36047467649500825,
+  "null_mean": -0.0045092241955407945,
+  "null_sd": 0.09127191054420332,
+  "null_max": 0.23035985500496145,
+  "align_real": 0.06333820417168282,
+  "align_null_mean": 0.034630727178276074,
+  "spearman_align_vs_imp": -0.05698143010469614,
+  "spearman_birth_negimp": 0.12845831392640894
+ },
+ "M5": {
+  "spearman_real": 0.4075247891761653,
+  "null_mean": -0.021810536558242985,
+  "null_sd": 0.0932978596311489,
+  "null_max": 0.22472430729311466,
+  "align_real": 0.06917575258891552,
+  "align_null_mean": 0.03460816175739643,
+  "spearman_align_vs_imp": 0.07605411917338524,
+  "spearman_birth_negimp": 0.13288851820961914
+ },
+ "A1": {
+  "spearman_real": 0.3957755775577557,
+  "null_mean": 0.04033123312331233,
+  "null_sd": 0.09930885137957232,
+  "null_max": 0.3765976597659766,
+  "align_real": 0.05508304169823694,
+  "align_null_mean": 0.03436366061444072,
+  "spearman_align_vs_imp": 0.07176717671767176,
+  "spearman_birth_negimp": 0.2240984098409841
+ },
+ "A2": {
+  "spearman_real": 0.403960396039604,
+  "null_mean": -0.012501050105010498,
+  "null_sd": 0.09439009986781294,
+  "null_max": 0.20019201920192017,
+  "align_real": 0.05513631621511689,
+  "align_null_mean": 0.03455771906629981,
+  "spearman_align_vs_imp": 0.015493549354935493,
+  "spearman_birth_negimp": 0.3761536153615362
+ },
+ "A3": {
+  "spearman_real": 0.18628324056895482,
+  "null_mean": 0.004221397649969079,
+  "null_sd": 0.09388742690472787,
+  "null_max": 0.20221397649969075,
+  "align_real": 0.05261245380033211,
+  "align_null_mean": 0.03526163616079537,
+  "spearman_align_vs_imp": 0.0008039579468150897,
+  "spearman_birth_negimp": 0.29525046382189235
+ }
+}

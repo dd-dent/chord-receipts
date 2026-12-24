@@ -1,0 +1,10 @@
+{social:peer}[mask:taxidermist] {state:intensity|receipting[0.8]|curious[0.6]|}
+[context:rung 8f, 2026-12-23, same thread; Ambi 14:12Z: [redacted: a collaborator's chat line] Coordinator's reading: are harmonic ladders (12-07 carved keys) only present when keys share an embedding plane/basis, not when each unit is an independent clock? Rung 8e found no ladder in the strongest bins; this is a cheap follow-up on the final (80k) snapshots of rung 8d, no new training]
+# PREREG rung 8f: do units in a bin share a basis, and does that tie bins k and 2k?
+In our nets a unit's embedding column at bin k is cos(2 pi k x/59 + phi): every unit in bin k lies in the same 2-D plane {cos, sin}, so "shared plane" is automatic; the open question is whether the units SHARE A PHASE (one vector, a locked basis) or spread around the circle (independent clocks). Phase phi is read from the unit's a-column fit at its final bin (final-locked, final-active units, base threshold). 
+F-measures: (1) per-bin phase coherence = Rayleigh resultant length R of exp(i phi) over units in the bin, with its Rayleigh p-value, for bins with n >= 4 units; (2) ladder-strength coupling: bin mass(k) = summed final importance of locked units in bin k; Spearman(mass(k), mass(f(2k))) over k in 1..14 (f = identity for ADD, mod-59 fold for modadd, both give 2k <= 28 so the same bins), per run; (3) coherence split: the same Spearman among bins with above-median n*R versus below-median.
+Bets (kind x domain x intent):
+- F1 threshold x spectral x probe: at least 20% of bins with n >= 4 have Rayleigh p < .05 (chance 5%), in at least 4 of 6 runs (units share phases). p .30
+- F2 ordering x spectral x forecast: Spearman(mass(k), mass(f(2k))) > .20 in at least 4 of 6 runs (strong bins pull their harmonic's mass up). p .25
+- F3 ordering x spectral x forecast: that Spearman is higher among the coherent half of bins than the incoherent half in at least 4 of 6 runs (shared basis -> ladder coupling). p .40
+Budget: analysis only. Brier over 3. 14 bins, few units per bin: low power, stated up front; a null is a lack of evidence here, not evidence of independence.

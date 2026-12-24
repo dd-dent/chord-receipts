@@ -1,0 +1,50 @@
+{
+ "m128_s3": {
+  "q30000": 0.9875,
+  "acc_all_pairs": 0.981,
+  "q0": 0.9893,
+  "posthoc_fve_by_a_minus_b": 0.0183,
+  "posthoc_fve_by_a_plus_b": 0.0364,
+  "posthoc_fve_by_a_minus_b_step0": 0.0123
+ },
+ "m128_s4": {
+  "q30000": 0.9829,
+  "acc_all_pairs": 0.9842,
+  "q0": 0.9912,
+  "posthoc_fve_by_a_minus_b": 0.0278,
+  "posthoc_fve_by_a_plus_b": 0.0607,
+  "posthoc_fve_by_a_minus_b_step0": 0.0099
+ },
+ "m128_s5": {
+  "q30000": 0.9806,
+  "acc_all_pairs": 0.9756,
+  "q0": 0.9901,
+  "posthoc_fve_by_a_minus_b": 0.0312,
+  "posthoc_fve_by_a_plus_b": 0.0607,
+  "posthoc_fve_by_a_minus_b_step0": 0.0104
+ },
+ "m256_s3": {
+  "q30000": 0.9833,
+  "acc_all_pairs": 1.0,
+  "q0": 0.9912,
+  "posthoc_fve_by_a_minus_b": 0.0284,
+  "posthoc_fve_by_a_plus_b": 0.0362,
+  "posthoc_fve_by_a_minus_b_step0": 0.0119
+ },
+ "m256_s4": {
+  "q30000": 0.9844,
+  "acc_all_pairs": 1.0,
+  "q0": 0.9918,
+  "posthoc_fve_by_a_minus_b": 0.0267,
+  "posthoc_fve_by_a_plus_b": 0.0602,
+  "posthoc_fve_by_a_minus_b_step0": 0.0078
+ },
+ "m256_s5": {
+  "q30000": 0.9839,
+  "acc_all_pairs": 0.9997,
+  "q0": 0.9888,
+  "posthoc_fve_by_a_minus_b": 0.0271,
+  "posthoc_fve_by_a_plus_b": 0.0557,
+  "posthoc_fve_by_a_minus_b_step0": 0.0125
+ }
+}

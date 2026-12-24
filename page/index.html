@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chord that calls a frequency</title>
+<meta name="claude:search" content="An interactive field report on a small machine-learning experiment. Small networks learning addition mod 59 grow hidden units that each hold one frequency; the page shows when those units form and what in the random starting weights decides which frequency each one takes. Charts, sliders, a training scrubber, a list of what the authors got wrong, and a ledger of 94 bets made beforehand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one reading column on cool paper; each stop is a numbered panel with a live figure on the left and the reading on the right */
+:root{
+  --bg:#edf0f4; --panel:#f9fafc; --ink:#15202e; --muted:#5a6878; --line:#cfd6df;
+  --chord:#c97a00; --rival:#2f6fd0; --teal:#0e8f86; --rose:#c2477a; --good:#1f8a4c; --bad:#b5433a;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1620; --panel:#17212e; --ink:#e6ebf2; --muted:#93a1b3; --line:#2b3a4c;
+  --chord:#f0a630; --rival:#6aa3f5; --teal:#3cc4b8; --rose:#ee7fac; --good:#4cc27f; --bad:#ef7f72; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0f1620; --panel:#17212e; --ink:#e6ebf2; --muted:#93a1b3; --line:#2b3a4c;
+  --chord:#f0a630; --rival:#6aa3f5; --teal:#3cc4b8; --rose:#ee7fac; --good:#4cc27f; --bad:#ef7f72; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.45rem;font-weight:700}
+p{margin:0}
+a{color:var(--rival)}
+.mono{font:500 .78rem/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.lede{font-size:1.14rem;max-width:66ch}
+.lede b{color:var(--chord)}
+header{display:flex;flex-direction:column;gap:12px;padding:8px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font:500 .82rem var(--mono);text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--panel)}
+nav a:hover,nav a:focus-visible{border-color:var(--chord);outline:none}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.num{font:500 .82rem var(--mono);color:var(--chord);border:1px solid var(--chord);border-radius:6px;padding:1px 7px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.fig{overflow-x:auto}.fig svg{min-width:600px}.fig:has(svg)::before{content:"wide chart: swipe it sideways \2192";position:sticky;left:0;align-self:flex-start;font:500 .72rem var(--mono);color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 7px}}
+.read{display:flex;flex-direction:column;gap:10px;max-width:60ch}
+.read li{margin:0 0 6px}
+.read ul{margin:0;padding-left:18px}
+.big{font:700 2.6rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--chord)}
+.sub{font-size:.86rem;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 .86rem var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rival);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--chord);box-shadow:inset 0 0 0 1px var(--chord);font-weight:600}
+input[type=range]{accent-color:var(--chord);flex:1;min-width:140px}
+label{font-size:.86rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:12px var(--body);fill:var(--muted)}
+svg .ink{fill:var(--ink)}
+.fig{min-width:0;display:flex;flex-direction:column;gap:10px}
+.cap{font-size:.82rem;color:var(--muted)}
+canvas{width:100%;height:auto;border-radius:6px;display:block;background:var(--bg)}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stage{font:500 .78rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.stage.on{border-color:var(--chord);color:var(--ink);background:color-mix(in srgb,var(--chord) 16%,transparent)}
+.bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));column-gap:28px;margin-top:8px}
+.bets h4{grid-column:1/-1;font:600 .9rem var(--display);margin:12px 0 2px}
+.betsay{min-height:2.6em;border:1px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:.92rem;background:var(--bg)}
+.betlist summary{cursor:pointer;font:500 .84rem var(--mono);color:var(--muted)}
+#bet-svg .chip{cursor:pointer;outline:none}
+#bet-svg .chip:focus-visible circle,#bet-svg .chip.on circle{stroke:var(--ink);stroke-width:2.5}
+.bet{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:5px 2px;font-size:.88rem}
+.bet:last-child{border-bottom:0}
+.bet .pill{text-align:center}
+.bet .p{white-space:nowrap;font:500 .78rem var(--mono);color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.pill{font:500 .72rem var(--mono);border-radius:5px;padding:1px 6px;color:var(--panel)}
+.pill.w{background:var(--good)} .pill.l{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kick{letter-spacing:.06em;text-transform:uppercase}
+.cards{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:.84rem;color:var(--muted)}
+.card b{display:block;font:700 1.5rem/1.1 var(--display);color:var(--chord);font-variant-numeric:tabular-nums}
+.bound{border-left:3px solid var(--chord);padding-left:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.two h3{font:600 1rem var(--display);margin:0 0 6px}
+.two ul{margin:0;padding-left:18px}
+.two li{margin:0 0 6px;font-size:.92rem}
+.crow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.crow li{border-left:3px solid var(--bad);padding:2px 0 2px 12px;font-size:.92rem}
+.crow q{display:block;font-weight:600;quotes:none}
+.ph{font:500 .7rem var(--mono);border:1px solid var(--muted);border-radius:4px;padding:0 4px;color:var(--muted)}
+.legs{display:flex;flex-wrap:wrap;gap:8px}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem}
+table.t th{text-align:left;font:500 .72rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 10px 6px 0;border-bottom:1px solid var(--line)}
+table.t td{vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t td:first-child{font-weight:600;white-space:nowrap}
+table.t td.v{font:500 .95rem var(--mono);white-space:nowrap}
+@media (max-width:620px){table.t,table.t tbody,table.t tr,table.t td{display:block}table.t thead{display:none}table.t tr{padding:8px 0;border-bottom:1px solid var(--line)}table.t tr:last-child{border-bottom:0}table.t td{padding:2px 0;border:0;white-space:normal}table.t td:first-child,table.t td.v{white-space:normal}}
+.scale{max-width:340px;width:100%}
+.ph{white-space:nowrap}
+.leg{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.84rem;background:var(--bg)}
+.leg b{font:500 .84rem var(--mono);font-variant-numeric:tabular-nums}
+footer{font-size:.84rem;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+code{font:.84em var(--mono)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="mono kick">Field report · addition mod 59 · 128 hidden units · 237 trainings of 30,000 steps, six of 80,000 · one small cloud box</div>
+  <h1>The chord that calls a frequency</h1>
+  <p class="lede">A small neural network learns to add two numbers mod 59. By step 30,000 most of its 128 hidden units, about 100 of them, have each become a single sine wave. Which frequency a unit ends on is <b>mostly settled by that unit's own random starting weights, together with which half of the data it trains on</b>. There is no single "share due to the start"; the claim rests on the pattern of interventions in stops 1 to 4. The start is necessary, not sufficient: erase one frequency from a unit's start and 2 to 7% of units still end on it, against 68 to 82% of their untouched neighbours.</p>
+  <p class="sub bound"><b>Bound.</b> Stops 1 to 7 are one task (addition mod 59), one width (128 units) and 2 to 6 runs per number. Stop 8 repeats the four interventions at 256 units and on plain addition, where they hold; a 64-unit net failed to train and is not scored. One optimiser setting throughout.</p>
+  <p>We were not first to the idea. <a href="https://arxiv.org/abs/2602.16849">He, Wang, Chen and Yang (2026)</a> observed that the loudest, best-aligned ticket tends to win, and proved the competition in a narrower small-init case where frequencies start equally loud. They call it a lottery ticket. We reached the same picture without having read them, so read this page as a second opinion with different tools: we take the ticket and re-roll it, forge it and tear it up, in a net that has to generalise from half the data. <a href="#prior">What is theirs and what is ours</a> is spelled out below.</p>
+  <p><b>Words.</b> <i>a</i> and <i>b</i> are the two numbers being added. Each hidden unit has a column of weights over <i>a</i>, a column over <i>b</i>, and a row of readout weights to the 59 possible answers. A <i>bin</i> is a frequency: how many times a sine wave wraps around the 59 numbers. A column is <i>loud</i> at a bin when its Fourier amplitude there is large. The <i>chord</i> is three things at once: both columns and the readout row loud at the same bin, with the readout's phase equal to the two columns' phases added.</p>
+  <p class="sub">Each numbered card below is a stop. Every chart is drawn from measured runs; the one illustration is marked. Every bet was written down, with its odds, before the run or the analysis that settles it (receipts at the bottom). A <span class="ph">post hoc</span> tag marks something we noticed after looking, not something we bet on.</p>
+  <nav aria-label="Stops">
+    <a href="#born">0 half-clocks</a><a href="#prior">prior art</a><a href="#dice">1 dice</a><a href="#dial">2 phase dial</a><a href="#whisper">3 whisper</a><a href="#erase">4 erase</a><a href="#read">5 read it?</a><a href="#search">6 search in steps</a><a href="#noise">7 quant noise</a><a href="#wide">8 does it travel?</a><a href="#crow">9 crow</a><a href="#bets">10 bets</a>
+  </nav>
+</header>
+
+<section id="born">
+  <div class="head"><span class="num">0</span><h2>First, what a half-clock is</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctl" id="born-ctl" role="group" aria-label="Which runs to show"></div>
+      <svg id="born-svg" viewBox="0 0 620 300" role="img" aria-label="Number of locked units against training step for six runs, rising steeply to about 20,000 steps and still creeping up at 80,000"></svg>
+      <div class="legend"><span><i style="background:var(--chord)"></i>addition mod 59</span><span><i style="background:var(--rival)"></i>plain addition</span><span>dashed: held-out accuracy first reaches 50%</span></div>
+      <div class="cap">Units that pass as a clean single-frequency wave, out of 128, by training step. Three seeds per task, 80,000 steps.</div>
+      <div class="cards">
+        <div class="card"><b>0 / 336</b>modular units, locked at step 80,000 across three runs, that had sat on any other frequency since first locking. A half-clock picks once.</div>
+        <div class="card"><b>27</b>frequencies on the menu: bins 3 to 29. Bins 1 and 2 are left out because our test cannot tell them from a slow trend. 26 or 27 are in use, and the menu fills before the net generalises.</div>
+        <div class="card"><b>18%</b>of modular units end on the bin where their step-0 column over <i>a</i> happened to be loudest. Chance is 1 in 27 (.037). <span class="ph">post hoc</span> when first seen; re-measured under a written bet in stop 5 (.18).</div>
+      </div>
+    </div>
+    <div class="read">
+      <p>Train a one-hidden-layer net to add two numbers mod 59 and each hidden unit settles into something very plain. Its weights over the first number trace one sine wave, its weights over the second trace a sine wave at the same frequency, and that is all it does. We call such a unit a <b>half-clock</b>: one hand, one frequency, no use without partners.</p>
+      <p>They are born one at a time. A few lock in the first 2,000 steps, the median locker at 8,600 to 9,600 steps on mod 59 and 7,800 to 10,700 on plain addition (six runs of 80,000 steps, counting units locked by the end), and stragglers are still arriving at 79,000. Stop 6 quotes medians from six other, 30,000-step runs, which is why its numbers differ. The frequency a unit holds at step 30,000 is what this page calls its <b>fated</b> bin, a label given with hindsight. Lock times use one fixed bar for "clean" (one sine wave must explain at least 80% of each column once any slow trend is removed); a stricter bar moves them thousands of steps later (stop 9).</p>
+      <p class="sub"><span class="ph">post hoc</span> There is no low or high on this menu. Relabel every number x as u·x mod 59 and the task is unchanged while the frequencies are shuffled. We looked for an arrival order by band (2 of 6 runs) and for harmonic ladders (0 of 6) and found neither. What is left to explain is which unit takes which frequency, and that 18% says the init has an opinion.</p>
+    </div>
+  </div>
+</section>
+
+<section id="prior">
+  <div class="head"><span class="num">&sect;</span><h2>Who got here first</h2></div>
+  <p>That small nets solve modular addition with sine waves is established, and the usual four references each established a different piece. The fifth is the closest work to stops 1 to 7; we read it after our runs were done.</p>
+  <table class="t">
+    <thead><tr><th>Paper</th><th>Their net</th><th>What it establishes, and where it sits next to ours</th></tr></thead>
+    <tbody>
+      <tr><td>Nanda et al. (2023)</td><td>A one-layer transformer, reverse-engineered.</td><td>Inputs land on circles at a few key frequencies, and most of its MLP neurons are well described by one of them.</td></tr>
+      <tr><td>Zhong et al. (2023)</td><td>"Model A", a transformer with attention held constant, which, with skip connections removed, reduces to a ReLU net on the sum of two embeddings.</td><td>They work at our modulus, 59. Such nets often run not the textbook "Clock" but another algorithm, "Pizza", and small changes tip a net from one to the other. A close relative of our net, not the same one: theirs shares a single embedding table between the two numbers, and ours keeps a separate table for each.</td></tr>
+      <tr><td>Gromov (2023)</td><td>A two-layer net under squared loss.</td><td>It groks, with the Fourier weights written out by hand, most cleanly for a quadratic activation.</td></tr>
+      <tr><td>Morwani et al. (2023)</td><td>Sufficiently wide quadratic nets at the maximum L<sub>2,3</sub>-margin solution on the full input grid (prime p &gt; 2, width at least 4(p &minus; 1)).</td><td>They prove one frequency per neuron, with every nonzero frequency in use: the cleanest earlier statement of "one frequency per unit", in a regime that is not ours.</td></tr>
+      <tr><td>He, Wang, Chen<br>and Yang (2026)</td><td>See "Theirs" below.</td><td><a href="https://arxiv.org/abs/2602.16849">"On the Mechanism and Dynamics of Modular Addition: Fourier Features, Lottery Ticket, and Grokking"</a> (arXiv 2602.16849, February 2026). The lottery ticket inside each unit.</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Nothing in stop 0 is news beyond the slow, one-at-a-time timing in this net.</p>
+  <div class="two">
+    <div><h3>Theirs, as we read it</h3><ul>
+      <li>Within each unit every frequency draws a ticket: its starting amplitudes in the input and output weights, and its misalignment, how far the output phase is from twice the input phase. Observed in their experiments: the biggest and best aligned wins.</li>
+      <li>Proved in a narrower case: a quadratic activation, one shared weight vector for both numbers, and a small init in which every frequency starts equally loud. There the smallest starting misalignment wins. In their small-init approximation, units decouple early and amplitude-growth rates carry a cosine-of-misalignment factor.</li>
+      <li>They already intervene on the ticket: their Figure 4 varies a frequency's starting amplitude and misalignment and measures how large it has grown a fixed time later.</li>
+      <li>A second mechanism, which this page does not test: across units the frequencies spread over the whole menu and the phases within a frequency balance, so the net reaches its answer by a majority vote in which single units' errors cancel.</li>
+      <li>Experiments with ReLU, p = 23, 512 units, trained on all the data. Grokking with a held-out split is treated as a perturbed version of the same lottery.</li>
+    </ul></div>
+    <div><h3>Ours</h3><ul>
+      <li>The same ticket, found independently, in a net with separate columns for a and b (so the condition is readout phase = a phase + b phase), an ordinary-sized init, and half the data held out.</li>
+      <li>A replication and extension of their intervention with a different yardstick: forge a ticket at a chosen loudness and phase and count the units it has captured by step 30,000 (stops 2, 3). The dial comes out as a cosine: our final-capture curve is consistent with that cosine dependence.</li>
+      <li>Different tools, as far as we found in their paper: re-rolling one source of randomness at a time, train split and batch order included (stop 1); erasing the bin a unit ended on in an earlier run (stop 4); a second width and plain addition (stop 8). Each was scored against bets written beforehand.</li>
+      <li>How far "the init decides" goes in this messier regime: 80% of units repeat their frequency, not all; the best reading of step 0 names the winner 25% of the time; the train split counts as much as the readout row; and isolated units begin to diverge from the crowd after about 400 steps (stop 5).</li>
+      <li>One difference we cannot yet explain. They report each frequency's phase closing steadily on alignment. We see the losing frequencies align and then come apart again (stop 6). Weight decay and the held-out split are the obvious suspects.</li>
+    </ul></div>
+  </div>
+  <p class="sub">What we read: He et al.'s introduction and sections 2, 3.2, 3.3 and 6.1 closely, section 4 and the rest in passing; Zhong et al.'s sections 1 to 4; the abstracts and setups of the other three. An independent reviewer, who went to all five papers, checked an earlier version of this card and asked for the distinctions drawn here; our own reading is the narrower one just listed. Treat the left column as our summary, not theirs.</p>
+</section>
+
+<section id="pizza">
+  <div class="head"><span class="num">&sect;</span><h2>Clock or Pizza?</h2><span class="ph">after review</span></div>
+  <p class="sub">"After review" marks work added because a reviewer of this draft asked for it; each such bet was still committed before its measurement.</p>
+  <p>Zhong et al. offer two tests.</p>
+  <table class="t">
+    <thead><tr><th>Their test</th><th>What it asks</th><th>Here</th><th>Reading</th></tr></thead>
+    <tbody>
+      <tr><td>Gradient symmetry</td><td>Whether the two inputs' gradients match.</td><td class="v">1</td><td>By construction, because our hidden layer sees the sum of the two embeddings. It cannot speak.</td></tr>
+      <tr><td>Their index</td><td>Whether the correct answer's logit depends on a &minus; b, which is the mark of Pizza.</td><td class="v">about .98</td><td>On our three base nets: far above their typical Pizza range of 0 to .4, and above the .6 line they later use to sort runs. We had bet .70 on Pizza, and lost.</td></tr>
+      <tr><td>The same index,<br>untrained net</td><td>What the index reads before any training. <span class="ph">post hoc</span></td><td class="v">.99</td><td>Read on the untrained net.</td></tr>
+      <tr><td>A cruder measure<br>of our own</td><td>Not theirs: the share of that logit's variance lying between groups of equal a &minus; b. <span class="ph">post hoc</span></td><td class="v">2 to 3%</td><td>After training, against 1% before.</td></tr>
+    </tbody>
+  </table>
+  <svg class="scale" viewBox="0 0 340 104" role="img" aria-label="Their index runs from 0 to 1. Their typical Pizza range is 0 to .4, their sorting line is at .6, our trained nets read about .98 and the untrained net .99">
+    <line x1="20" x2="320" y1="56" y2="56" stroke="var(--line)" stroke-width="2"/>
+    <rect x="20" y="50" width="120" height="12" rx="6" fill="var(--chord)" opacity=".28"/>
+    <path d="M 62 44 L 80 8 A 40 40 0 0 1 98 44 Z" fill="var(--chord)" opacity=".85"/><circle cx="77" cy="30" r="3" fill="var(--bad)"/><circle cx="87" cy="37" r="2.6" fill="var(--bad)"/><circle cx="81" cy="19" r="2.2" fill="var(--bad)"/>
+    <line x1="200" x2="200" y1="42" y2="68" stroke="var(--muted)" stroke-dasharray="2 4"/>
+    <circle cx="317" cy="56" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="314" cy="56" r="4.5" fill="var(--rival)"/>
+    <text x="20" y="82">0</text><text x="140" y="82" text-anchor="middle">.4</text><text x="200" y="82" text-anchor="middle">.6</text><text x="320" y="82" text-anchor="end">1</text>
+    <text x="20" y="98">typical Pizza</text><text x="200" y="98" text-anchor="middle">sorting line</text>
+    <text x="320" y="36" text-anchor="end">ours: trained (dot), untrained (ring)</text>
+  </svg>
+  <p>So this test can find Pizza's mark and did not; it cannot tell us the net runs Clock, or anything else about what it does run. A guess, untested: two embedding tables let each unit carry its own offset between its a and b phases, and the dependence on a &minus; b averages out over the crowd, which would be He et al.'s cancellation at work. The chord is a statement about one unit and one frequency. As far as we can see it holds under either description and does not tell them apart.</p>
+</section>
+
+<section id="dice">
+  <div class="head"><span class="num">1</span><h2>Re-roll one die at a time</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctl" id="dice-ctl" role="group" aria-label="Which die to re-roll"></div>
+      <svg id="dice-svg" viewBox="0 0 620 300" role="img" aria-label="Share of units keeping their frequency after each die is re-rolled"></svg>
+      <div class="cap">Bars are means; dots are single runs (3 seeds, 2 re-rolls each). Dotted line: chance, .037. Two re-rolls per seed, except the fifth bar, one per seed.</div>
+    </div>
+    <div class="read">
+      <div><span class="big" id="dice-big">.80</span></div>
+      <p id="dice-say"></p>
+      <p class="sub">One training seed hides four dice: the train split, the embedding init, the readout init and the batch order. We split them apart, re-rolled one, and counted the units that still end on the same frequency as before.</p>
+      <div class="mono">our reading: a conjunction. embedding, readout and split each have to agree. batch order mostly does not.</div>
+    </div>
+  </div>
+</section>
+
+<section id="dial">
+  <div class="head"><span class="num">2</span><h2>Same power, turned phase</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctl"><label for="dial-in">Readout phase offset</label><input id="dial-in" type="range" min="0" max="7" step="1" value="0"><span class="mono" id="dial-deg">0°</span></div>
+      <svg id="dial-svg" viewBox="0 0 620 260" role="img" aria-label="Capture against readout phase offset, two seeds with cosine fits"></svg>
+      <div class="legend"><span><i style="background:var(--chord)"></i>seed 3</span><span><i style="background:var(--rival)"></i>seed 4</span><span>curves: cosine fits</span></div>
+      <svg id="wave-svg" viewBox="0 0 620 90" role="img" aria-label="Illustration of the readout wave against the wave made by the a and b columns"></svg>
+      <div class="cap">Top: measured. A sinusoid at a random bin is added to 64 units' init at twice a bin's natural loudness; the dial turns only the readout's phase. A unit is captured if it ends on the whispered bin. Bottom: illustration, the wave the two columns make together (amber) and the readout row (blue). At 0° they coincide.</div>
+    </div>
+    <div class="read">
+      <div><span class="big" id="dial-big">.71</span></div>
+      <p id="dial-say"></p>
+      <p class="sub">The power spectrum is identical at every dial position. Only the phase of the chord changes, and capture follows a cosine (R² .95 and .89). An opposed readout does worse than leaving the readout alone (.38), as if it pushed the unit off the bin. <span class="ph">post hoc</span> for that last comparison; the cosine and its peak were bets, made when two of the eight dial positions (0° and 180°) had already been run.</p>
+    </div>
+  </div>
+</section>
+
+<section id="whisper">
+  <div class="head"><span class="num">3</span><h2>Whisper a frequency into the init</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctl" id="wh-ctl" role="group" aria-label="Which weights get the whisper"></div>
+      <div class="ctl"><label for="wh-dose">Loudness</label><input id="wh-dose" type="range" min="0" max="3" step="1" value="2"><span class="mono" id="wh-x">2x</span></div>
+      <svg id="wh-svg" viewBox="0 0 620 300" role="img" aria-label="Units captured by the whispered bin against whisper loudness, four arms"></svg>
+      <div class="cap">Loudness is in units of the rms amplitude one bin already has in the white init. Mean of seeds 3 and 4.</div>
+    </div>
+    <div class="read">
+      <div><span class="big" id="wh-big">.71</span></div>
+      <p id="wh-say"></p>
+      <p class="sub">A whisper as loud as a typical bin barely registers: .15 with all three legs, less with fewer. At about 2x, the size of the loudest of 27 bins, it starts to win. A readout-only whisper, in the smallest weights of the net, still takes a quarter of units at 4x.</p>
+    </div>
+  </div>
+</section>
+
+<section id="erase">
+  <div class="head"><span class="num">4</span><h2>Erase the call</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <svg id="er-svg" viewBox="0 0 620 220" role="img" aria-label="Retention of ablated units against untouched units, three seeds"></svg>
+      <div class="legend"><span><i style="background:var(--chord)"></i>fated bin erased</span><span><i style="background:var(--rival)"></i>their untouched neighbours</span><span><i style="background:var(--teal)"></i>another bin erased (separate run)</span><span><i style="background:var(--rival);opacity:.5"></i>untouched neighbours in that run</span></div>
+      <div class="cap">For half the units, the fated bin is projected out of a-column, b-column and readout row at step 0. Control, in a separate run: the same units lose a random other bin instead. Each erased bar stands beside the untouched units of its own run; the two runs are not paired. Three seeds.</div>
+    </div>
+    <div class="read">
+      <p>The fated bin is known only afterwards. So: train a baseline net to step 30,000, note the bin each unit ended on, then start again from the same init with that bin projected out of half the units at step 0. Remove that one sliver of the init and the unit goes somewhere else: <b>.02 to .07 keep their bin, which is chance (.037) give or take</b>. The untouched half next door keep theirs (.68 to .82), even though half their crowd just re-routed.</p>
+      <p class="sub">Is that just what surgery does? No: in a separate run, not paired with the first, erase a random other bin from the same units and .60 to .71 still keep theirs, against .80 to .88 for the untouched units of that run. Any erasure costs a unit something; only the fated bin costs nearly everything. So the unit's own weights at that bin are necessary for the call. Stop 1 already showed they are not sufficient.</p>
+    </div>
+  </div>
+</section>
+
+<section id="read">
+  <div class="head"><span class="num">5</span><h2>Determined, but you can't just read it</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <svg id="rd-svg" viewBox="0 0 620 352" role="img" aria-label="Top-1 hit rate of eight ways of reading the fated bin off step 0"></svg>
+      <div class="cap">How often a reading of step 0 names the fated bin as its top pick. Pooled over 6 runs, chance .037.</div>
+      <svg id="cl-svg" viewBox="0 0 620 250" role="img" aria-label="Share of units already on their fated bin against training step, in the crowd and trained alone"></svg>
+      <div class="cap">Share of units whose a-column already leads with the fated bin. Alone = 128 one-unit nets, each with its own softmax.</div>
+    </div>
+    <div class="read">
+      <p>Hold the init and the split and 80% of units repeat their frequency, yet the best reading of step 0 alone names it for <b>25%</b>. The loudness products and the phase-matched triple (the chord, scored at step 0) all land between 23 and 25%, too close to rank on about 600 units. The step-0 gradient per unit reads worst (9%): this top-1 gradient reader does not recover the split's mark. The re-roll in stop 1 says the split matters, so its usable influence appears later, or in a form this reader misses.</p>
+      <p>A unit trained alone tracks the crowd for about 400 steps, then stalls at a third and never locks. For those first steps the softmax is nearly flat and units cannot see each other.</p>
+      <div class="mono">our reading: mostly determined, and illegible.</div>
+    </div>
+  </div>
+</section>
+
+<section id="search">
+  <div class="head"><span class="num">6</span><h2>Search in steps</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <div class="ctl" id="un-ctl" role="group" aria-label="Which unit to watch"></div>
+      <canvas id="heat" width="1240" height="420" aria-label="Share of the unit's a-column power in each frequency bin over training"></canvas>
+      <div class="ctl"><button id="play" type="button">Play</button><input id="scrub" type="range" min="0" max="65" step="1" value="12" aria-label="Training step"><span class="mono" id="stepv">step 0</span></div>
+      <svg id="spec-svg" viewBox="0 0 620 190" role="img" aria-label="The unit's spectrum at the chosen step, bars coloured by chord phase"></svg>
+      <div class="legend"><span><i style="background:var(--chord)"></i>chord in phase (cos ≥ .5)</span><span><i style="background:var(--rival)"></i>out of phase</span><span>outlined bar = the bin it ends on</span></div>
+      <div class="stages" id="stages"></div>
+      <div class="cap">Heatmap: rows are bins 3 to 29, columns are training steps, brightness is the share of the unit's power in that bin. Each button names how many early leaders that unit dropped and the bin it ended on.</div>
+    </div>
+    <div class="read">
+      <p>Most units run the same three steps, at the median times given here. Pick a unit and scrub; the last one in the picker is a straggler that changes leader five times and locks late, and some units start with the fated bin already in phase.</p>
+      <ul>
+        <li><b>Turn the phase, by ~400.</b> The chord's phase match at the fated bin goes .29 → .86 while the bin holds ~11% of the power. Every other bin turns too (to .44), then un-aligns once it has lost.</li>
+        <li><b>Pick a leader, ~800 to 1,200.</b> Columns and readout settle together. A unit drops 1 or 2 candidates at the median, depending on the run (2 when pooled), and drops them on phase.</li>
+        <li><b>Grow, then lock.</b> Half the power by ~5 to 6k, and it passes as a clean half-clock at 8 to 10k.</li>
+      </ul>
+      <svg id="ag-svg" viewBox="0 0 440 230" role="img" aria-label="Average chord phase match and power share over training"></svg>
+      <div class="cap">Six runs, ~100 units each. Solid: fated bin. Dashed: rivals. Amber is phase match, blue is power share.</div>
+      <p class="sub">When a unit's search ends predicts when it locks (rank correlation .51 to .67 across six runs).</p>
+    </div>
+  </div>
+</section>
+
+<section id="noise">
+  <div class="head"><span class="num">7</span><h2>Rounding-sized noise</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <svg id="nz-svg" viewBox="0 0 620 270" role="img" aria-label="Share of units keeping their frequency against white init noise size"></svg>
+      <div class="cap">White noise added to every init weight, as a fraction of init sd; batch order held. Dots are seeds 3, 4, 5.</div>
+    </div>
+    <div class="read">
+      <p>An earlier article of ours, <a href="https://huggingface.co/blog/ambi-smiles/quant-frequency-sets">quant frequency sets</a>, found that rounding weights to 256 levels (int8) during training keeps the frequency set of the unrounded net, and rounding to three levels (ternary) redraws it. On this chart's scale int8's rounding error is .009 (about <b>.93 kept</b>) and ternary's is .51 (about <b>.4 kept</b>, read off the line between the .3 and 1 points). Same direction.</p>
+      <p class="sub">Different instrument, though: one-shot init noise on an MLP, scored per unit, against per-step quantization on a transformer, scored per set. And white noise is an expensive way to re-call a unit; one phase-matched bin does it with far less energy.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wide">
+  <div class="head"><span class="num">8</span><h2>Does it travel?</h2></div>
+  <div class="grid">
+    <div class="fig">
+      <svg id="wd-svg" viewBox="0 0 620 330" role="img" aria-label="Eight measurements repeated in four nets: the original, a 256-unit net, a plain-addition net and a 64-unit net that failed to train"></svg>
+      <div class="legend"><span><i style="background:var(--chord)"></i>mod 59, 128 units (stops 1 to 4)</span><span><i style="background:var(--rival)"></i>mod 59, 256 units</span><span><i style="background:var(--teal)"></i>plain addition, 128 units</span><span><i style="background:none;border:1.5px solid var(--muted)"></i>mod 59, 64 units: did not learn the task, shown but not scored</span></div>
+      <div class="cap">Marks are means; small dots are seeds (two or three per net). Dotted line: chance, .037. 126 more trainings, rules and bets written first.</div>
+    </div>
+    <div class="read">
+      <p>Everything above was one net. So we repeated the four interventions on a net twice as wide and on <b>plain addition</b>, a + b with no wrap-around, which lacks the relabelling symmetry of stop 0.</p>
+      <p>The directions replicate in both tested nets. Batch order keeps most units (.78 and .67), the split and the readout each keep about a fifth, a forged chord captures (.79 and .64), an opposed one does not (.24 and .16), and an erased unit goes elsewhere (.00 and .04). Plain addition is the looser net where it counts most: batch order, the forged chord and the untouched units.</p>
+      <p class="sub">The 64-unit net reached only about 50% held-out accuracy in 30,000 steps. Our rule, written beforehand, was to score a net only if it learned the task, so its hollow marks are for the curious. They sit where the others do.</p>
+    </div>
+  </div>
+</section>
+
+<section id="crow">
+  <div class="head"><span class="num">9</span><h2>Crow, eaten</h2><span class="sub">things we said along the way and had to take back</span></div>
+  <ul class="crow">
+    <li><q>The median unit locks 2,500 steps before the net generalises.</q>A short run counted only the early lockers. Run to 30,000 steps it is 300 to 1,600 before on modular addition, and on plain addition it is after.</li>
+    <li><q>Birth times are a clock.</q>Tighten the bar for "locked" and the medians move by 9,000 to 12,000 steps. The order and the slow tail survive. The numbers do not.</li>
+    <li><q>Frequencies arrive low, mid, high, or in ladders.</q>We found neither in these six runs, and for modular addition the relabelling symmetry rules out any fixed order.</li>
+    <li><q>Batch order is the noise floor.</q>It is a die of its own. A 3% jiggle of the init keeps 84 to 94% of units on their frequency; a new batch order keeps 80.</li>
+    <li><q>The readout picks first and the columns follow.</q>All three legs settle together, within the same few hundred steps.</li>
+    <li><q>A net that sums two embeddings does Pizza.</q>We bet .70 that the correct logit would depend on a &minus; b, as in Zhong et al. Their test finds no such mark in any of three nets.</li>
+    <li><q>A 64-unit net will learn this in 30,000 steps.</q>All three seeds stalled near 50%. We bet 60% that every net would train, lost, and did not score that width.</li>
+    <li><q>This will cost a fifth of a CPU-hour.</q>It cost about one and a half. The arithmetic in the plan was wrong and we said so in the results.</li>
+  </ul>
+</section>
+
+<section id="bets">
+  <div class="head"><span class="num">10</span><h2>The bets</h2><span class="mono" id="bet-sum"></span></div>
+  <div class="fig">
+    <svg id="bet-svg" viewBox="0 0 620 560" role="img" aria-label="Every bet as a chip: rows are the legs of the work in the order we did them, position is the probability we gave beforehand, filled green is won and hollow red is lost"></svg>
+    <div class="legend"><span><i style="background:var(--good);border-radius:50%"></i>won</span><span><i style="background:none;border:2px solid var(--bad);border-radius:50%"></i>lost</span><span>left to right: the odds we gave beforehand</span><span>top to bottom: the order we worked</span></div>
+    <div class="betsay" id="bet-say" aria-live="polite">Point at a chip, or tab to it, to read the bet.</div>
+  </div>
+  <details class="betlist"><summary>All 47 bets as a list</summary><div class="bets" id="bet-grid"></div></details>
+  <div class="legs" aria-label="Bets from the earlier legs, on when units lock"><span class="leg">All told: <b>55 of 94</b></span><span class="leg">Earlier legs, on when units lock: <b>22 of 47</b></span><span class="leg">first trace <b>6/10 · .145</b></span><span class="leg">plain addition <b>8/12 · .198</b></span><span class="leg">80k and the init lead <b>6/10 · .261</b></span><span class="leg">bands and ladders <b>1/7 · .125</b></span><span class="leg">shared phase <b>0/3 · .104</b></span><span class="leg">planted ladders <b>1/5 · .165</b></span></div>
+  <p class="sub">Every bet was committed to git with its probability before the run it scores or, where it asks a new question of runs already made, before that analysis. Chips: the 47 bets behind stops 1 to 8 and the Clock-or-Pizza check, one chip each. Rows are the legs of the work in the order we did them; a chip sits at the probability we gave before the run, and chips with the same probability stack. Chip labels are shorthand for the committed wording. The five marked "after review" were written when reviewers of this draft asked for the stop 4 control and the Clock-or-Pizza check, and committed before each was run. The last of them was won by .0002, well inside noise: it counts in the 33 because it was committed, and it is no finding. Row beneath: the six legs behind stop 0, as won/placed and Brier score (0 is clairvoyant, .25 is a coin). Our Brier score sits between a coin (.25) and someone who had simply said 70% every time (.21, a baseline only hindsight can pick): we won more than we priced. Ambi's verdict on that: "almost cointoss. productive crapshoot. good." Looking back, the misses cluster where we guessed the call was fragile to plain noise, and where we guessed the readout leads.</p>
+</section>
+
+<footer>
+  <div><b>Bounds.</b> Stops 1 to 7 are one task (addition mod 59), one width (128 units), 2 to 6 runs per number. Stop 8 repeats stops 1 to 4 at 256 units and on plain addition, 2 or 3 seeds each; stops 5 to 7 were not repeated. One optimiser setting and 30,000 steps throughout. Stop 0 is three seeds per task. "Fated" means locked at 30k, about 80% of active units. The chord framing and the two "our reading" lines are interpretation; the numbers under them were bets unless tagged post hoc. Events in stop 6 are read on a coarse early grid, so "by 400" is one grid cell wide.</div>
+  <div><b>Receipts.</b> Numbers in the prose that no chart draws are listed with their source files under <code>receipts</code> in this page's <code>data.json</code>. Preregistrations, code and results are in a public repository beside this page: <a href="https://github.com/dd-dent/chord-receipts">github.com/dd-dent/chord-receipts</a>. It lists the order of the commits but carries no git history of its own, so "written before the run" still rests on our word. All of it, both halves, ran on four cloud CPU cores for about six core-hours, one of them wasted on a misconfigured launch: some 85 kJ by our estimate at 4 W a core, which is one mug of tea brought to the boil.</div>
+  <div class="mono">Authors: Ambi; Claude (Anthropic) instances. Words, figures and data: CC BY 4.0. Code: MIT.</div>
+</footer>
+</main>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const $=id=>document.getElementById(id);
+const fmt=v=>(v<1?v.toFixed(2).replace(/^0/,""):v.toFixed(2));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function frame(svg,{W=620,H=300,l=46,r=14,t=14,b=40,x,y,xlab,ylab}){
+  svg.replaceChildren();const iw=W-l-r,ih=H-t-b;
+  const sx=x.log?v=>l+iw*(Math.log(v)-Math.log(x.d[0]))/(Math.log(x.d[1])-Math.log(x.d[0])):v=>l+iw*(v-x.d[0])/(x.d[1]-x.d[0]);
+  const sy=v=>t+ih*(1-(v-y.d[0])/(y.d[1]-y.d[0]));
+  for(const v of y.ticks){svg.append(el("line",{x1:l,x2:W-r,y1:sy(v),y2:sy(v),stroke:"var(--line)","stroke-width":1}));svg.append(el("text",{x:l-8,y:sy(v)+4,"text-anchor":"end"},fmt(v)))}
+  for(const [v,lab] of x.ticks)String(lab).split("|").forEach((ln,j)=>svg.append(el("text",{x:sx(v),y:H-b+18+13*j,"text-anchor":"middle"},ln)));
+  if(xlab)svg.append(el("text",{x:l+iw/2,y:H-4,"text-anchor":"middle"},xlab));
+  if(ylab){const tx=el("text",{x:12,y:t+ih/2,"text-anchor":"middle",transform:`rotate(-90 12 ${t+ih/2})`},ylab);svg.append(tx)}
+  return {sx,sy,l,r,t,b,iw,ih,W,H};
+}
+const path=(pts,sx,sy)=>pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join("");
+const pressed=(box,i)=>[...box.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+
+fetch("data.json").then(r=>r.json()).then(D=>{
+/* 0 born */
+(()=>{const sets=[["all six",null],["mod 59","mod"],["plain addition","add"]];let bs=0;
+  function born(){const s=$("born-svg"),f=frame(s,{x:{d:[0,80000],ticks:[0,20000,40000,60000,80000].map(v=>[v,v/1000+"k"])},y:{d:[0,128],ticks:[0,32,64,96,128]},ylab:"units locked",xlab:"training step"});
+    [...s.querySelectorAll("text")].forEach(t=>{if(/^\d*\.00$/.test(t.textContent))t.textContent=String(Math.round(+t.textContent))});
+    Object.values(D.birth).forEach(r=>{if(sets[bs][1]&&r.kind!==sets[bs][1])return;const c=r.kind==="mod"?"var(--chord)":"var(--rival)";
+      s.append(el("line",{x1:f.sx(r.T50),x2:f.sx(r.T50),y1:f.t,y2:f.sy(0),stroke:c,"stroke-dasharray":"3 4",opacity:.55}));
+      s.append(el("path",{d:path(r.step.map((x,i)=>[x,r.locked[i]]),f.sx,f.sy),fill:"none",stroke:c,"stroke-width":2.2,"stroke-linejoin":"round"}));
+      s.append(el("circle",{cx:f.sx(80000),cy:f.sy(r.locked[r.locked.length-1]),r:3.5,fill:c}))});
+    pressed($("born-ctl"),bs)}
+  sets.forEach(([n],i)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.addEventListener("click",()=>{bs=i;born()});$("born-ctl").append(b)});born()})();
+
+/* 1 dice */
+const diceSay={O:"Re-roll only the batch order and 80% of units still end on the same frequency. Most of fate is not rolled during training.",
+ C_kept:"Give half the units a fresh init: the other half still keep 60%. The call is mostly the unit's own business.",
+ R:"Re-roll the readout rows, the smallest weights in the net, and only 22% keep their frequency.",
+ S:"Re-roll the train split and only 22% keep theirs. The data matters as much as the readout.",
+ SRO:"Keep only the embedding and re-roll everything else: 10%. Our reading: this is the part the 18% in stop 0 was seeing.",
+ E:"Re-roll the embedding and keep only the readout row: 6%, barely above chance."};
+const short={O:"batch order",C_kept:"half the crowd",R:"readout",S:"train split",SRO:"all but the|embedding",E:"embedding"};
+let dsel=0;
+function dice(){const s=$("dice-svg"),f=frame(s,{x:{d:[-.6,5.6],ticks:D.dice.map((d,i)=>[i,short[d.key]])},y:{d:[0,1],ticks:[0,.2,.4,.6,.8,1]},ylab:"units keeping their frequency"});
+  s.append(el("line",{x1:f.l,x2:f.W-f.r,y1:f.sy(.04),y2:f.sy(.04),stroke:"var(--muted)","stroke-dasharray":"2 4"}));
+  D.dice.forEach((d,i)=>{const m=mean(d.runs),w=46,on=i===dsel;
+    s.append(el("rect",{x:f.sx(i)-w/2,y:f.sy(m),width:w,height:f.sy(0)-f.sy(m),rx:4,fill:on?"var(--chord)":"var(--rival)",opacity:on?1:.45}));
+    d.runs.forEach((v,k)=>s.append(el("circle",{cx:f.sx(i)-12+k*(24/(d.runs.length-1||1)),cy:f.sy(v),r:3.2,fill:"var(--panel)",stroke:"var(--ink)","stroke-width":1})));
+    s.append(el("text",{x:f.sx(i),y:f.sy(Math.max(...d.runs))-9,"text-anchor":"middle",class:"ink"},fmt(m)))});
+  $("dice-big").textContent=fmt(mean(D.dice[dsel].runs));$("dice-say").textContent=diceSay[D.dice[dsel].key];pressed($("dice-ctl"),dsel)}
+D.dice.forEach((d,i)=>{const b=document.createElement("button");b.type="button";b.textContent="⚄ "+short[d.key].replace("|"," ");b.addEventListener("click",()=>{dsel=i;dice()});$("dice-ctl").append(b)});dice();
+
+/* 2 dial */
+function dial(){const k=+$("dial-in").value,deg=k*45,s=$("dial-svg");
+  const f=frame(s,{H:260,x:{d:[-15,330],ticks:[0,45,90,135,180,225,270,315].map(v=>[v,v+"°"])},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"units captured",xlab:"readout phase offset from (a phase + b phase)"});
+  s.append(el("line",{x1:f.sx(deg),x2:f.sx(deg),y1:f.t,y2:f.sy(0),stroke:"var(--chord)","stroke-width":1.5,"stroke-dasharray":"3 3"}));
+  [["3","var(--chord)"],["4","var(--rival)"]].forEach(([sd,c],j)=>{const p=D.phase[sd],pts=[];for(let x=0;x<=315;x+=5)pts.push([x,p.fit[0]+p.fit[1]*Math.cos(x*Math.PI/180)]);
+    s.append(el("path",{d:path(pts,f.sx,f.sy),fill:"none",stroke:c,"stroke-width":2,opacity:.7}));
+    p.cap.forEach((v,i)=>s.append(el("circle",{cx:f.sx(i*45),cy:f.sy(v),r:i===k?6.5:4.2,fill:c,stroke:"var(--panel)","stroke-width":2})));
+  });
+  const a=D.phase["3"].cap[k],b=D.phase["4"].cap[k];$("dial-big").textContent=fmt((a+b)/2);$("dial-deg").textContent=deg+"°";
+  $("dial-say").textContent=deg===0?"In phase: 71% and 70% of the nudged units end on the whispered bin.":deg===180?"Opposed: 16% and 29%. Same loudness, same bins, and the units mostly refuse.":`At ${deg}°: ${Math.round(a*100)}% and ${Math.round(b*100)}% captured in the two seeds.`;
+  const w=$("wave-svg");w.replaceChildren();const mk=(ph,c,dy)=>{const pts=[];for(let x=0;x<=600;x+=4)pts.push([10+x,45+dy-26*Math.cos(x/600*6*Math.PI+ph)]);return el("path",{d:pts.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1].toFixed(1)).join(""),fill:"none",stroke:c,"stroke-width":2.2})};
+  w.append(mk(0,"var(--chord)",0),mk(deg*Math.PI/180,"var(--rival)",0))}
+$("dial-in").addEventListener("input",dial);dial();
+
+/* 3 whisper */
+const arms=[["M","all three, in phase","var(--chord)"],["E","embedding columns only","var(--rival)"],["X","all three, readout opposed","var(--teal)"],["R","readout row only","var(--rose)"]],doses=[0.5,1,2,4];let asel=0;
+const whSay={M:"All three legs whispered in phase.",E:"Only the two embedding columns whispered; the readout is left alone.",X:"All three whispered, but the readout's phase is turned 180°.",R:"Only the readout row whispered, in phase with what the columns would need."};
+function wh(){const di=+$("wh-dose").value,d=doses[di],s=$("wh-svg"),f=frame(s,{r:150,x:{d:[.42,4.6],log:true,ticks:doses.map(v=>[v,v+"x"])},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"units ending on the whispered bin",xlab:"whisper loudness"});
+  s.append(el("line",{x1:f.sx(d),x2:f.sx(d),y1:f.t,y2:f.sy(0),stroke:"var(--chord)","stroke-dasharray":"3 3","stroke-width":1.5}));
+  const ends=arms.map(([a])=>mean(D.whisper[a]["4"]));
+  arms.forEach(([a,name,c],i)=>{const pts=doses.map(v=>[v,mean(D.whisper[a][String(v)])]),on=i===asel;
+    s.append(el("path",{d:path(pts,f.sx,f.sy),fill:"none",stroke:c,"stroke-width":on?3.2:2,opacity:on?1:.55}));
+    pts.forEach((p,j)=>s.append(el("circle",{cx:f.sx(p[0]),cy:f.sy(p[1]),r:(on&&j===di)?6.5:4,fill:c,stroke:"var(--panel)","stroke-width":2,opacity:on?1:.7})));
+    let y=f.sy(ends[i]);if(a==="M")y-=7;if(a==="E")y+=9;s.append(el("text",{x:f.sx(4)+10,y:y+4,class:on?"ink":""},name))});
+  const a=arms[asel][0],v=D.whisper[a][String(d)];$("wh-big").textContent=fmt(mean(v));$("wh-x").textContent=d+"x";
+  $("wh-say").textContent=`${whSay[a]} At ${d}x: ${Math.round(v[0]*100)}% and ${Math.round(v[1]*100)}% of nudged units end on the whispered bin.`;pressed($("wh-ctl"),asel)}
+arms.forEach(([a,name],i)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.addEventListener("click",()=>{asel=i;wh()});$("wh-ctl").append(b)});
+$("wh-dose").addEventListener("input",wh);wh();
+
+/* 4 erase */
+(()=>{const s=$("er-svg"),seeds=Object.keys(D.erase),f=frame(s,{H:220,x:{d:[-.6,2.6],ticks:seeds.map((k,i)=>[i,"seed "+k])},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"keep their frequency"});
+  seeds.forEach((k,i)=>{const [ab,un]=D.erase[k];[[ab,"var(--chord)",-66,1],[un,"var(--rival)",-33,1],[D.erase_ctl[k][0],"var(--teal)",12,1],[D.erase_ctl[k][1],"var(--rival)",45,.5]].forEach(([v,c,dx,op])=>{
+    s.append(el("rect",{x:f.sx(i)+dx-14,y:f.sy(v),width:28,height:Math.max(2,f.sy(0)-f.sy(v)),rx:4,fill:c,opacity:op}));s.append(el("text",{x:f.sx(i)+dx,y:f.sy(v)-7,"text-anchor":"middle",class:"ink"},fmt(v)));
+    })})})();
+
+/* 5 readers + called */
+(()=>{const names={T:"phase-matched triple",ABC:"a × b × readout loudness",AB:"a × b loudness",GROW:"step-0 growth of own power",A:"a-column loudness",Gfull:"step-0 gradient, all pairs",C:"readout loudness",G:"step-0 gradient, train split"};
+  const rows=Object.entries(D.readers).sort((a,b)=>b[1]-a[1]),s=$("rd-svg");s.replaceChildren();const l=10,W=620,rh=40;
+  rows.forEach(([k,v],i)=>{const y=18+i*rh,w=270*v/.3;s.append(el("text",{x:l,y:y-2,class:"ink"},names[k]));
+    s.append(el("rect",{x:l,y:y+3,width:w,height:17,rx:4,fill:i===0?"var(--chord)":"var(--rival)",opacity:i===0?1:.6}));s.append(el("text",{x:l+w+7,y:y+16,class:"ink"},fmt(v)))});
+  const cx=l+270*.037/.3;s.append(el("line",{x1:cx,x2:cx,y1:8,y2:14+rows.length*rh,stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:cx+4,y:14+rows.length*rh+10},"chance"));
+  const c=$("cl-svg"),st=D.called.steps.map(v=>Math.max(v,50)),f=frame(c,{H:250,r:96,x:{d:[50,6400],log:true,ticks:[[50,"0"],[100,"100"],[400,"400"],[800,"800"],[1600,"1600"],[3200,"3200"],[6400,"6400"]]},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"already on the fated bin",xlab:"training step"});
+  [["crowd","var(--chord)","in the crowd"],["solo","var(--rival)","trained alone"]].forEach(([k,col,lab])=>{const pts=st.map((x,i)=>[x,D.called[k][i]]);c.append(el("path",{d:path(pts,f.sx,f.sy),fill:"none",stroke:col,"stroke-width":2.4}));
+    pts.forEach(p=>c.append(el("circle",{cx:f.sx(p[0]),cy:f.sy(p[1]),r:4,fill:col,stroke:"var(--panel)","stroke-width":2})));c.append(el("text",{x:f.sx(6400)+9,y:f.sy(pts[pts.length-1][1])+4,class:"ink"},lab))})})();
+
+/* 6 search */
+const heat=$("heat"),hx=heat.getContext("2d"),F=D.frames.length;let usel=2,timer=null;
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));const rgb=h=>{const m=h.match(/\w\w/g).map(x=>parseInt(x,16));return m};
+function drawHeat(){const u=D.units[usel],cw=heat.width/F,ch=heat.height/27,bg=rgb(css("--bg")),hi=rgb(css("--chord")),k=+$("scrub").value;
+  hx.clearRect(0,0,heat.width,heat.height);
+  for(let i=0;i<F;i++)for(let b=0;b<27;b++){const t=Math.min(1,u.share[i][b]/60);const c=mix(bg,hi,Math.pow(t,.6));hx.fillStyle=`rgb(${c})`;hx.fillRect(i*cw,(26-b)*ch,cw+1,ch+1)}
+  hx.strokeStyle=css("--ink");hx.lineWidth=3;hx.strokeRect(k*cw+1.5,1.5,cw-3,heat.height-3);
+  const fs=Math.round(11*heat.width/(heat.clientWidth||620));hx.fillStyle=css("--muted");hx.font=fs+"px sans-serif";hx.fillText("bin 29",8,fs+2);hx.fillText("bin 3",8,heat.height-10);hx.textAlign="right";hx.fillText("step "+D.frames[F-1].toLocaleString(),heat.width-8,heat.height-10);hx.textAlign="left"}
+function spec(){const u=D.units[usel],k=+$("scrub").value,s=$("spec-svg"),sh=u.share[k],cs=u.cos[k],top=Math.max(40,...sh)/100;
+  const f=frame(s,{H:190,b:36,x:{d:[2,30],ticks:[3,5,10,15,20,25,29].map(v=>[v,String(v)])},y:{d:[0,top],ticks:[0,top/2,top]},ylab:"share of power",xlab:"frequency bin"});
+  sh.forEach((v,b)=>{const bin=b+3,on=bin===u.fated;s.append(el("rect",{x:f.sx(bin)-8,y:f.sy(v/100),width:16,height:Math.max(1,f.sy(0)-f.sy(v/100)),rx:3,fill:cs[b]>=50?"var(--chord)":"var(--rival)",opacity:cs[b]>=50?1:.55,stroke:on?"var(--ink)":"none","stroke-width":2}))});
+  const step=D.frames[k];$("stepv").textContent="step "+step.toLocaleString();
+  const lead=sh.indexOf(Math.max(...sh))+3,fc=cs[u.fated-3],fs=sh[u.fated-3];
+  const st=[["phase turning",fc<90],["phase locked",fc>=90],["leader: bin "+lead,true],["fated bin leads",lead===u.fated],["half the power",fs>=50],["locked",step>=u.birth]];
+  $("stages").replaceChildren(...st.map(([t,on],i)=>{const d=document.createElement("span");d.className="stage"+((i===2?lead!==u.fated:on)?" on":"");d.textContent=t;return d}))}
+function unit(){pressed($("un-ctl"),usel);drawHeat();spec()}
+D.units.forEach((u,i)=>{const b=document.createElement("button");b.type="button";b.textContent=`drops ${u.dropped} → bin ${u.fated}`;b.addEventListener("click",()=>{usel=i;unit()});$("un-ctl").append(b)});
+$("scrub").max=F-1;$("scrub").addEventListener("input",()=>{drawHeat();spec()});
+$("play").addEventListener("click",()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";return}
+  $("play").textContent="Pause";if(+$("scrub").value>=F-1)$("scrub").value=0;timer=setInterval(()=>{const v=+$("scrub").value+1;if(v>=F){clearInterval(timer);timer=null;$("play").textContent="Play";return}$("scrub").value=v;drawHeat();spec()},140)});
+unit();
+(()=>{const s=$("ag-svg"),A=D.agg,xs=A.steps.map(v=>Math.max(v,20)),f=frame(s,{W:440,H:230,t:26,x:{d:[20,30000],log:true,ticks:[[20,"0"],[100,"100"],[1000,"1k"],[10000,"10k"]]},y:{d:[0,1],ticks:[0,.5,1]},xlab:"training step"});
+  [["cf","var(--chord)",""],["co","var(--chord)","5 4"],["sh","var(--rival)",""],["rv","var(--rival)","5 4"]].forEach(([k,c,dash])=>s.append(el("path",{d:path(xs.map((x,i)=>[x,Math.max(0,A[k][i])]),f.sx,f.sy),fill:"none",stroke:c,"stroke-width":2.2,"stroke-dasharray":dash})));
+  [[400,"phase"],[1000,"pick"],[5500,"grow"]].forEach(([x,t])=>{s.append(el("line",{x1:f.sx(x),x2:f.sx(x),y1:f.t,y2:f.sy(0),stroke:"var(--muted)","stroke-dasharray":"2 4"}));s.append(el("text",{x:f.sx(x),y:f.t-7,"text-anchor":"middle"},t))})})();
+
+/* 8 wide */
+(()=>{const W=D.wide,ms=[["O","new batch order"],["S","new split"],["R","new readout"],["E","new embedding"],["wM","forged chord"],["wX","forged, opposed"],["Zab","erased"],["Zun","untouched"]];
+  const nets=[["m128","var(--chord)",1],["m256","var(--rival)",1],["add","var(--teal)",1],["m64","var(--muted)",0]];
+  const s=$("wd-svg"),f=frame(s,{H:330,t:30,b:70,x:{d:[-.6,7.6],ticks:[]},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"share of units"});
+  s.append(el("line",{x1:f.l,x2:f.W-f.r,y1:f.sy(.037),y2:f.sy(.037),stroke:"var(--muted)","stroke-dasharray":"2 4"}));
+  ms.forEach(([k,lab],i)=>{const t=el("text",{x:f.sx(i),y:f.H-f.b+14,"text-anchor":"end",transform:`rotate(-32 ${f.sx(i)} ${f.H-f.b+14})`,class:"ink"},lab);s.append(t);
+    if(i===4||i===6)s.append(el("line",{x1:f.sx(i-.5),x2:f.sx(i-.5),y1:f.t,y2:f.sy(0),stroke:"var(--line)"}));
+    nets.forEach(([n,c,solid],j)=>{const v=W[n][k],x=f.sx(i)+(j-1.5)*13,m=mean(v);
+      v.forEach(q=>s.append(el("circle",{cx:x,cy:f.sy(q),r:2.2,fill:solid?c:"none",stroke:c,opacity:.55})));
+      s.append(el("rect",{x:x-5.5,y:f.sy(m)-2.5,width:11,height:5,rx:2,fill:solid?c:"var(--panel)",stroke:c,"stroke-width":1.5}))})});
+  [["keep their frequency after a re-roll",1.5],["end on the forged bin",4.5],["keep theirs",6.5]].forEach(([t,x])=>s.append(el("text",{x:f.sx(x),y:f.t-12,"text-anchor":"middle"},t)))})();
+
+/* 7 noise */
+(()=>{const s=$("nz-svg"),N=D.noise,f=frame(s,{H:270,x:{d:[.002,1.4],log:true,ticks:N.r.map(v=>[v,String(v)])},y:{d:[0,1],ticks:[0,.25,.5,.75,1]},ylab:"units keeping their frequency",xlab:"noise size (fraction of init sd)"});
+  [[N.int8,"int8 rounding"],[N.ternary,"ternary rounding"]].forEach(([x,t])=>{s.append(el("line",{x1:f.sx(x),x2:f.sx(x),y1:f.t,y2:f.sy(0),stroke:"var(--chord)","stroke-dasharray":"3 3","stroke-width":1.5}));s.append(el("text",{x:f.sx(x)+6,y:f.sy(.08),class:"ink"},t))});
+  s.append(el("line",{x1:f.l,x2:f.W-f.r,y1:f.sy(.04),y2:f.sy(.04),stroke:"var(--muted)","stroke-dasharray":"2 4"}));
+  const m=N.runs.map(mean);s.append(el("path",{d:path(N.r.map((x,i)=>[x,m[i]]),f.sx,f.sy),fill:"none",stroke:"var(--rival)","stroke-width":2.4}));
+  N.r.forEach((x,i)=>{N.runs[i].forEach(v=>s.append(el("circle",{cx:f.sx(x),cy:f.sy(v),r:3.2,fill:"var(--panel)",stroke:"var(--ink)","stroke-width":1})));s.append(el("text",{x:f.sx(x),y:f.sy(Math.max(...N.runs[i]))-9,"text-anchor":"middle",class:"ink"},fmt(m[i])))})})();
+});
+
+/* 8 bets (prereg probability, outcome) */
+const BETS=[["Batch-order floor is at least .50",.55,1],["Split moves more units than batch order",.70,1],["Readout re-roll keeps more than embedding re-roll",.70,1],["Readout row alone beats 2x chance",.30,0],["Fate survives half a new crowd",.50,1],["Triple phase reads better than a-power",.50,1],["Growth rate reads better than a-power",.55,1],["Some reading of step 0 reaches 30%",.35,0],["Split gradient reads better than split-free",.50,0],["Half are called by step 1,600",.40,1],["Matched whisper at 2x takes half",.50,1],["Phase matters at equal power",.40,1],["Embedding whisper at 4x takes half",.70,1],["Readout-only whisper takes 20%",.30,1],["Erasing the bin re-routes the unit",.50,1],["Even phase spread replicates",.75,1],["Units keep their init phase",.45,1],["A loud chord locks early",.50,1],["A lone unit calls 30% of fates",.45,1],["Lone unit beats the best static reading",.50,1],["Capture peaks at 0°, bottoms at 180°",.70,1],["The tuning curve is a cosine",.50,1],["Tiny noise sits at the batch-order floor",.65,0],["30% noise keeps at most 40%",.60,0],["Half-point lies between 3% and 30% noise",.55,0],["100% noise still leaves a trace",.45,1],["The readout picks first",.55,0],["Phase locks before loudness",.70,1],["Candidates are dropped on phase",.55,1],["A longer search locks later",.50,1],["Median unit drops 3 or more candidates",.40,0],["a and b are called within 400 steps",.60,0]];
+BETS.push(["Wider: batch order keeps half or more",.70,1],["Wider: split and readout each .20 below batch order",.70,1],["Plain addition: split beats readout by .10",.40,0],["256 units keep more than 64",.55,0],["Wider: forged chord takes half",.55,1],["Wider: opposed phase takes .20 less",.65,1],["Wider: erased units re-route",.60,1],["Plain addition: kept half holds .40",.50,1],["Wider: readout alone is near chance",.70,1],["All nine new nets learn the task",.60,0]);
+BETS.push(["After review: erasing another bin leaves half or more",.75,1],["After review: ...within .15 of untouched",.55,0],["After review: ...and .40 above the fated erase",.85,1],["After review: the net shows the Pizza mark",.70,0],["After review: the Pizza index is higher at 256 units (by .0002: noise)",.55,1]);
+const LANES=[["The four dice","stop 1",0,5],["Reading step 0","stop 5",5,10],["Whisper and erase","stops 3, 4",10,15],["The chord, and a unit alone","stop 5",15,20],["The phase dial","stop 2",20,22],["Rounding-sized noise","stop 7",22,26],["Search in steps","stop 6",26,32],["Does it travel?","stop 8",32,42],["After review","stop 4 control, Clock or Pizza",42,47]];
+(()=>{const s=$("bet-svg"),say=$("bet-say"),X=p=>150+(p-.25)*(560-150)/.65,R=8.5;let y=34;s.replaceChildren();const rows=[];
+  LANES.forEach(([name,stop,a,b])=>{const seen={},chips=[];let mx=1;for(let i=a;i<b;i++){const k=BETS[i][1].toFixed(2);seen[k]=(seen[k]||0)+1;mx=Math.max(mx,seen[k]);chips.push([i,seen[k]-1])}rows.push({name,stop,a,b,chips,y,h:Math.max(34,mx*20+12)});y+=Math.max(34,mx*20+12)+8});
+  s.setAttribute("viewBox",`0 0 620 ${y+26}`);
+  [.3,.4,.5,.6,.7,.8].forEach(p=>{s.append(el("line",{x1:X(p),x2:X(p),y1:26,y2:y-4,stroke:p===.5?"var(--muted)":"var(--line)","stroke-dasharray":p===.5?"2 4":""}));s.append(el("text",{x:X(p),y:y+10,"text-anchor":"middle"},"p "+fmt(p)))});
+  s.append(el("text",{x:X(.5),y:18,"text-anchor":"middle"},"a coin"));s.append(el("text",{x:X(.25)+4,y:18},"long shots"));s.append(el("text",{x:X(.85)+8,y:18,"text-anchor":"end"},"sure things"));
+  s.append(el("path",{d:rows.map((r,i)=>(i?"L":"M")+"12 "+(r.y+r.h/2)).join(""),fill:"none",stroke:"var(--line)","stroke-width":2}));
+  rows.forEach((r,n)=>{s.append(el("rect",{x:24,y:r.y,width:590,height:r.h,rx:8,fill:"var(--bg)"}));s.append(el("circle",{cx:12,cy:r.y+r.h/2,r:4.5,fill:"var(--panel)",stroke:"var(--muted)","stroke-width":1.5}));
+    s.append(el("text",{x:32,y:r.y+r.h/2-1,class:"ink"},r.name));s.append(el("text",{x:32,y:r.y+r.h/2+12},r.stop.length>12?"stop 4, Pizza":r.stop));
+    let won=0;r.chips.forEach(([i,k])=>{const [t,p,o]=BETS[i];won+=o;const g=el("g",{class:"chip",tabindex:0,role:"img","aria-label":`${o?"Won":"Lost"}, p ${p.toFixed(2).slice(1)}: ${t}`});
+      const cy=r.y+r.h-14-k*20;g.append(el("circle",{cx:X(p),cy,r:R,fill:o?"var(--good)":"var(--panel)",stroke:o?"var(--good)":"var(--bad)","stroke-width":2}));
+      if(!o){g.append(el("path",{d:`M${X(p)-3.5} ${cy-3.5}l7 7m0 -7l-7 7`,stroke:"var(--bad)","stroke-width":1.8,fill:"none"}))}
+      const show=()=>{s.querySelectorAll(".chip.on").forEach(c=>c.classList.remove("on"));g.classList.add("on");say.replaceChildren();const pill=document.createElement("span");pill.className="pill "+(o?"w":"l");pill.textContent=o?"won":"lost";say.append(pill," ",t+" ");const q=document.createElement("span");q.className="mono";q.textContent=`p ${p.toFixed(2).slice(1)} · ${r.name}, ${r.stop}`;say.append(q)};
+      g.addEventListener("mouseenter",show);g.addEventListener("focus",show);g.addEventListener("click",show);s.append(g)});
+    s.append(el("text",{x:606,y:r.y+r.h/2+4,"text-anchor":"end",class:"ink"},`${won}/${r.b-r.a}`))})})();
+(()=>{const g=$("bet-grid");let br=0,w=0;BETS.forEach(([t,p,o],bi)=>{const L=LANES.find(l=>l[2]===bi);if(L){const h=document.createElement("h4");h.textContent=`${L[0]} (${L[1]})`;g.append(h)}br+=(p-o)**2;w+=o;const d=document.createElement("div");d.className="bet";const pill=document.createElement("span");pill.className="pill "+(o?"w":"l");pill.textContent=o?"won":"lost";const s=document.createElement("span");s.textContent=t;const q=document.createElement("span");q.className="p";q.textContent="p "+p.toFixed(2).slice(1);d.append(pill,s,q);g.append(d)});
+  $("bet-sum").textContent=`${w} of ${BETS.length} won · Brier ${(br/BETS.length).toFixed(3).slice(1)} (0 is perfect, .25 is a coin)`})();
+</script>
+</body>
+</html>

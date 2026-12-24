@@ -1,0 +1,13 @@
+{social:peer}[mask:taxidermist] {state:intensity|receipting[0.8]|curious[0.6]|}
+[context:rung 8g, 2026-12-23, same thread; coordinator 14:14Z: run the shared-basis-for-harmonics test on few-key nets (planted k=5 as in rung 7d) while we wait for a tape path from WARDEN (letter sent 14:14Z, slug tape-path-ask). Builds on RESULTS_BIRTH5.md (no shared phase in the 128-unit nets, power low)]
+# PREREG rung 8g: with few keys, do ladders persist, and do new keys join as harmonics?
+Plant: modadd p=59 f=.5, 128 units, 5 planted frequency bins, units spread over the 5 bins with random phases per unit (as fewclock.py plant), readout ridge-fit (ridge 100) on the train half. Two planted sets, chosen now: LADDER = {4, 8, 12, 16, 20} (k, 2k, 3k, 4k, 5k) and NONLADDER = {5, 11, 13, 19, 25} (no member is a multiple of another or folds to one under mod 59 doubling to 4x; checked with the ladder score of rung 8e: LADDER scores 5, NONLADDER scores 1).
+Arms (rung 7d's): L = lr 1e-4, wd 1.0, no warmup (holds exactly 5 clocks for 25k in 7d); H = lr 1e-3, wd 1.0, linear warmup 1000 steps (7d's arm W, where the net drifts to more bins). 25,000 steps, snapshots every 500, seeds 0 and 1: 2 sets x 2 arms x 2 seeds = 8 runs. fewkey.py = fewclock.py with the planted frequencies taken from an env var.
+Readout per snapshot: rung 8b's unit lock (base G .8, S .5, same bin on a and b), bins with >= 2 locked units, locked count, test accuracy; phase evenness = mean Rayleigh resultant R over bins with >= 4 locked units; harmonic share of NEW bins = among bins with >= 2 locked units that were not planted, the fraction that are harmonics j*b (j in 2..4, mod-59 fold) of a planted bin, versus chance = (number of non-planted bins that are such harmonics) / (number of non-planted bins). End-of-run values are those at step 25,000.
+Bets (kind x domain x intent):
+- G1 ordering x spectral x forecast: arm H, LADDER sets, pooled over the 2 seeds: new-bin harmonic share >= 1.5 x chance (new keys join as harmonics of the ladder). p .35
+- G2 same for NONLADDER sets. p .30
+- G3 threshold x dynamics x forecast: arm H final test accuracy higher for LADDER than NONLADDER by >= .02 (mean of 2 seeds). p .30
+- G4 mechanism x spectral x probe: planted-bin phase R falls from step 0 to 25k (more evenly spread) in at least 6 of the 8 runs. p .60
+- G5 stability x dynamics x probe: arm L keeps all 5 planted bins with >= 3 locked units at 25k in all 4 runs. p .60
+Budget ~0.5 smoke, hard line 1. Brier over 5. A null on few keys is stronger evidence than rung 8f's, but 8 runs is small; stated up front. Deviations go in DEVIATIONS.
