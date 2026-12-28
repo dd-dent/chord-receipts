@@ -13,6 +13,7 @@ their hidden units turn into single sine waves and what in the random starting w
 | `GLOSSARY.md` | The notebooks' shorthand, explained. Read this before opening `prereg/` or `results/` |
 | `LICENSE.md` | The terms for reuse: MIT for `code/`, CC BY 4.0 for the rest |
 | `CREDITS.md` | Who wrote it, who reviewed it, and why reviewers are not in the byline |
+| `.github/workflows/publish-space.yml` | Publishes `page/` to the Hugging Face Space the page is served from, when `page/` changes on `master`; it checks the hashes in `SHA256SUMS` before and after |
 | `SHA256SUMS` | `sha256sum -c SHA256SUMS` checks every file here |
 
 The prereg and results files are lab notebooks. They are written in the lab's own shorthand and are shipped as committed, except for the visible redactions listed in `PREREG_VERSIONS.md`.
