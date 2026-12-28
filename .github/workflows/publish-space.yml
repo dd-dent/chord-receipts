@@ -1,0 +1,78 @@
+# Publishes page/ to the Hugging Face Space it is served from, when page/ changes on master.
+# No stored secret: Hugging Face trusts this repo + branch + workflow file (Space settings -> Trusted Publishers)
+# and hands the job a token that lives about an hour and can write only to that one Space.
+name: Publish page to Space
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "page/**"
+      - ".github/workflows/publish-space.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job ask GitHub for the identity token Hugging Face checks
+
+concurrency:
+  group: publish-space
+  cancel-in-progress: false
+
+env:
+  SPACE: ambi-smiles/chord-that-calls-a-frequency
+  HF_HUB_VERSION: "2.8.0"
+
+jobs:
+  publish:
+    if: github.repository == 'dd-dent/chord-receipts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out master
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check page/ against SHA256SUMS
+        run: |
+          grep -c ' page/' SHA256SUMS
+          grep ' page/' SHA256SUMS | sha256sum -c -
+
+      - name: Install the hf client
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hf"
+          "$RUNNER_TEMP/hf/bin/pip" install --quiet "huggingface_hub==$HF_HUB_VERSION"
+          echo "$RUNNER_TEMP/hf/bin" >> "$GITHUB_PATH"
+
+      - name: Check every page/ file already exists in the Space
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          from huggingface_hub import HfApi
+          here = sorted(f for f in os.listdir("page") if os.path.isfile(f"page/{f}"))
+          there = set(HfApi().list_repo_files(os.environ["SPACE"], repo_type="space"))
+          print("page/ :", here)
+          print("Space :", sorted(there))
+          missing = [f for f in here if f not in there]
+          if missing:
+              sys.exit(f"Not served by the Space, refusing to upload: {missing}")
+          PY
+
+      - name: Upload page/ (adds and replaces, never deletes)
+        env:
+          HF_OIDC_RESOURCE: spaces/ambi-smiles/chord-that-calls-a-frequency # the one Space this job may write to
+        run: |
+          hf upload "$SPACE" page . --repo-type space \
+            --commit-message "page: publish ${GITHUB_SHA::7} from dd-dent/chord-receipts"
+
+      - name: Download it back and compare hashes
+        run: |
+          for try in 1 2 3; do
+            rm -rf back
+            hf download "$SPACE" --repo-type space --local-dir back $(ls page)
+            if grep ' page/' SHA256SUMS | sed 's#  page/#  back/#' | sha256sum -c -; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::The Space does not serve the bytes in page/"
+          exit 1
